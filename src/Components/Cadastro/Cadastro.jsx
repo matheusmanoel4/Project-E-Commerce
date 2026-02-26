@@ -1,0 +1,93 @@
+import { FaUser, FaLock, FaEnvelope } from 'react-icons/fa';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import './Cadastro.css';
+
+const Cadastro = () => {
+  const [name, setName] = useState("");
+  const [surname, setSurname] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const navigate = useNavigate();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    if (password !== confirmPassword) {
+      alert("As senhas não coincidem!");
+      return;
+    }
+
+    navigate("/login");
+  };
+
+  return (
+    <div className="container">
+      <form onSubmit={handleSubmit}> 
+        <h1>Crie sua conta</h1>
+
+        <div className="name-fields">
+          <div className="input-field">
+            <input 
+              type="text" 
+              placeholder="Digite seu nome" 
+              required 
+              onChange={(e) => setName(e.target.value)} 
+            />
+            <FaUser className="icon" />
+          </div>
+
+          <div className="input-field">
+            <input 
+              type="text" 
+              placeholder="Digite seu sobrenome" 
+              required 
+              onChange={(e) => setSurname(e.target.value)} 
+            />
+            <FaUser className="icon" />
+          </div>
+        </div>
+
+        <div className="input-field">
+          <input 
+            type="email" 
+            placeholder="Digite seu email" 
+            required 
+            onChange={(e) => setEmail(e.target.value)} 
+          />
+          <FaEnvelope className="icon" />
+        </div>
+
+        <div className="input-field">
+          <input 
+            type="password" 
+            placeholder="Crie sua senha" 
+            required 
+            onChange={(e) => setPassword(e.target.value)} 
+          />
+          <FaLock className="icon" />
+        </div>
+
+        <div className="input-field">
+          <input 
+            type="password" 
+            placeholder="Confirme sua senha" 
+            required 
+            onChange={(e) => setConfirmPassword(e.target.value)} 
+          />
+          <FaLock className="icon" />
+        </div>
+
+        <button type="submit">Cadastrar</button>
+
+        <div className="signup-link">
+          <p>Já tem uma conta? <Link to="/login">Faça login</Link></p>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default Cadastro;

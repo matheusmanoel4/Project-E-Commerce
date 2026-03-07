@@ -2,6 +2,7 @@ import { FaUser, FaLock, FaEnvelope } from 'react-icons/fa';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Cadastro.css';
+import axios from 'axios';
 
 const Cadastro = () => {
   const [name, setName] = useState("");
@@ -12,7 +13,7 @@ const Cadastro = () => {
 
   const navigate = useNavigate();
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (password !== confirmPassword) {
@@ -20,7 +21,22 @@ const Cadastro = () => {
       return;
     }
 
-    navigate("/login");
+    const payload = {
+      "name": name,
+        "last_name": surname,
+        "email": email,
+        "password": password,
+        "role": "admin"
+    };
+
+    try { 
+      const res = await axios.post('/api/users', payload);
+
+      console.log('Usuário cadastrado com sucesso:');
+      navigate("/login");
+    } catch (error) {
+      console.error('Erro ao cadastrar usuário:', error);
+    }
   };
 
   return (

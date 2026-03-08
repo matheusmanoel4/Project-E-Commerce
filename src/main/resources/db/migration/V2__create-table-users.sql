@@ -5,5 +5,5 @@ CREATE TABLE users (
                        email TEXT NOT NULL UNIQUE,
                        password TEXT NOT NULL,
                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                        role TEXT NOT NULL
+                       role TEXT NOT NULL
 );

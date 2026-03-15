@@ -8,10 +8,13 @@ const Home = () => {
     navigate("/login");
   };
 
+  const handleConta = () => {
+    navigate("/conta");
+  };
+
   return (
     <div className="home">
 
-      {/* HEADER */}
       <header className="header">
         <div className="top-bar">
           <h2 className="logo">MercadoShop</h2>
@@ -23,25 +26,24 @@ const Home = () => {
           />
 
           <div className="menu-right">
-            <span>Minha Conta</span>
-            <span>Compras</span>
-            <span>Favoritos</span>
+            <button onClick={handleConta}>Minha Conta</button>
+            <button>Compras</button>
+            <button>Favoritos</button>
             <button onClick={handleLogout}>Sair</button>
           </div>
         </div>
 
         <div className="categories">
-          <span>Categorias</span>
-          <span>Ofertas</span>
-          <span>Cupons</span>
-          <span>Supermercado</span>
-          <span>Moda</span>
-          <span>Vender</span>
-          <span>Contato</span>
+          <button>Categorias</button>
+          <button>Ofertas</button>
+          <button>Cupons</button>
+          <button>Supermercado</button>
+          <button>Moda</button>
+          <button>Vender</button>
+          <button>Contato</button>
         </div>
       </header>
 
-      {/* BANNER */}
       <section className="banner">
         <div className="banner-content">
           <h1>MEGA OFERTAS</h1>
@@ -53,7 +55,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* CATEGORIAS POPULARES */}
       <section className="popular">
         <h2>Categorias populares</h2>
 
@@ -69,7 +70,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* OFERTAS DO DIA (placeholder vazio) */}
       <section className="offers">
         <h2>Ofertas do dia</h2>
 
@@ -82,7 +82,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* FOOTER */}
       <footer className="footer">
         <div>
           <h4>Sobre</h4>

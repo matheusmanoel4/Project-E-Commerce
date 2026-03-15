@@ -1,0 +1,140 @@
+﻿.conta {
+  background-color: #f2f2f5;
+  min-height: 100vh;
+  padding: 40px 20px 60px;
+  font-family: Arial, sans-serif;
+  color: #2c2c2c;
+}
+
+.conta-header {
+  max-width: 1100px;
+  margin: 0 auto 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.conta-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  width: 100%;
+  max-width: 1100px;
+}
+
+.conta-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0d2a61 0%, #0052cc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 24px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+}
+
+.conta-user h2 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.conta-user span {
+  color: #6b6b6b;
+  font-size: 14px;
+}
+
+.conta-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.conta-card {
+  position: relative;
+  background: white;
+  padding: 22px 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 14px;
+  align-items: flex-start;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.conta-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 35px rgba(0,0,0,0.08);
+}
+
+.card-icon {
+  width: 42px;
+  height: 42px;
+  background: #f2f2f5;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0d2a61;
+}
+
+.card-content h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: #222;
+}
+
+.card-content p {
+  margin: 0;
+  font-size: 14px;
+  color: #5c5c5c;
+  line-height: 1.4;
+}
+
+.card-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.card-badge.success {
+  background: #d4f3e3;
+  color: #056c3d;
+}
+
+.card-badge.warning {
+  background: #fff4e5;
+  color: #b05b15;
+}
+
+.conta-footer {
+  max-width: 1100px;
+  margin: 40px auto 0;
+  text-align: center;
+  font-size: 14px;
+  color: #6b6b6b;
+}
+
+.conta-footer a {
+  color: #0d2a61;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.conta-footer a:hover {
+  text-decoration: underline;
+}

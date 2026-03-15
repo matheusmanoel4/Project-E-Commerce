@@ -33,6 +33,7 @@ const Cadastro = () => {
       const res = await axios.post('/api/users', payload);
 
       console.log('Usuário cadastrado com sucesso:');
+      localStorage.setItem('userEmail', email);
       navigate("/login");
     } catch (error) {
       console.error('Erro ao cadastrar usuário:', error);
@@ -40,9 +41,10 @@ const Cadastro = () => {
   };
 
   return (
-    <div className="container">
-      <form onSubmit={handleSubmit}> 
-        <h1>Crie sua conta</h1>
+    <div className="cadastro-page">
+      <div className="container">
+        <form onSubmit={handleSubmit}> 
+          <h1>Crie sua conta</h1>
 
         <div className="name-fields">
           <div className="input-field">
@@ -102,6 +104,7 @@ const Cadastro = () => {
           <p>Já tem uma conta? <Link to="/login">Faça login</Link></p>
         </div>
       </form>
+      </div>
     </div>
   );
 };

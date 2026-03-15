@@ -5,7 +5,8 @@
 }
 
 .header {
-  background: #ffe600;
+  background: #0d2a61;
+    color: #fff;
 }
 
 .top-bar {
@@ -39,15 +40,19 @@
   cursor: pointer;
 }
 
-.categories {
-  display: flex;
-  gap: 25px;
-  padding: 10px 40px;
-  font-size: 14px;
+.categories button {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-right: 10px;
+  background: transparent;
+  outline: none;
+  color: #fff;
 }
 
 .banner {
-  background: linear-gradient(90deg, #ffd600, #ff9800);
+  background: linear-gradient(90deg, #1e3c72, #5780cc);
   padding: 60px 40px;
   text-align: center;
 }
@@ -112,7 +117,8 @@
 }
 
 .footer {
-  background: white;
+  background: #0d2a61;
+  color: #fff;
   display: flex;
   justify-content: space-around;
   padding: 40px;

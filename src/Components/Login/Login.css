@@ -1,3 +1,13 @@
+.login-page {
+  background-image: url('../../assets/TelaDeFundo.jpg');
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .container {
   width: 450px;
   background-color: rgba(255, 255, 255, 0.15);
@@ -97,5 +107,4 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #1e3c72, #2a5298);
 }

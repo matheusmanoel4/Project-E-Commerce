@@ -13,10 +13,32 @@ const Login = () => {
     const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (username && password) {
-        localStorage.setItem('userEmail', username);
-        navigate("/home"); 
+    if (!username || !password) {
+      alert('Email e senha são obrigatórios');
+      return;
     }
+
+    const usersRaw = localStorage.getItem('users');
+    const users = usersRaw ? JSON.parse(usersRaw) : [];
+    const user = users.find(u => u.email === username);
+
+    if (!user) {
+      alert('Usuário não encontrado. Cadastre-se primeiro.');
+      return;
+    }
+
+    if (user.password !== password) {
+      alert('Senha incorreta.');
+      return;
+    }
+
+    localStorage.setItem('userEmail', username);
+    localStorage.setItem('userName', `${user.name} ${user.surname}`.trim() || username);
+    localStorage.setItem('currentUser', JSON.stringify(user));
+    if (user.id) {
+      localStorage.setItem('userId', user.id);
+    }
+    navigate('/home');
 };
 
   return (

@@ -1,48 +1,10 @@
 import "./Home.css";
-import { useNavigate } from "react-router-dom";
+import Header from "../Shared/Header";
 
 const Home = () => {
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    navigate("/login");
-  };
-
-  const handleConta = () => {
-    navigate("/conta");
-  };
-
   return (
     <div className="home">
-
-      <header className="header">
-        <div className="top-bar">
-          <h2 className="logo">MercadoShop</h2>
-
-          <input 
-            type="text" 
-            placeholder="Buscar produtos, marcas e muito mais..."
-            className="search"
-          />
-
-          <div className="menu-right">
-            <button onClick={handleConta}>Minha Conta</button>
-            <button>Compras</button>
-            <button>Favoritos</button>
-            <button onClick={handleLogout}>Sair</button>
-          </div>
-        </div>
-
-        <div className="categories">
-          <button>Categorias</button>
-          <button>Ofertas</button>
-          <button>Cupons</button>
-          <button>Supermercado</button>
-          <button>Moda</button>
-          <button>Vender</button>
-          <button>Contato</button>
-        </div>
-      </header>
+      <Header />
 
       <section className="banner">
         <div className="banner-content">

@@ -1,5 +1,8 @@
 ﻿import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 import { FaUser, FaLock, FaCreditCard, FaMapMarkerAlt, FaShieldAlt, FaEnvelope } from 'react-icons/fa';
+import Header from '../Shared/Header';
 import './Conta.css';
 
 const cards = [
@@ -44,22 +47,93 @@ const cards = [
 ];
 
 const Conta = () => {
+  const navigate = useNavigate();
   const [userData, setUserData] = useState({
     nome: '',
     email: ''
   });
 
   useEffect(() => {
+    const current = localStorage.getItem('currentUser');
     const email = localStorage.getItem('userEmail') || '';
-    const nome = 'Guilherme Batista da Silva';
+    const defaultNome = localStorage.getItem('userName') || email || 'Usuário';
 
-    setUserData({
-      nome,
-      email
-    });
+    const fallbackData = () => {
+      if (current) {
+        try {
+          const currentUser = JSON.parse(current);
+          setUserData({
+            nome: `${currentUser.name} ${currentUser.surname}`.trim(),
+            email: currentUser.email || email
+          });
+          return;
+        } catch {
+        }
+      }
+
+      setUserData({
+        nome: defaultNome,
+        email
+      });
+    };
+
+    if (!email) {
+      fallbackData();
+      return;
+    }
+
+    const fetchUser = async () => {
+      const userId = localStorage.getItem('userId');
+      if (userId) {
+        try {
+          const response = await axios.get(`/api/users/${userId}`);
+          const user = response.data;
+          if (user && user.email) {
+            const nome = `${user.name || ''} ${user.last_name || user.surname || ''}`.trim();
+            setUserData({
+              nome: nome || defaultNome,
+              email: user.email
+            });
+            localStorage.setItem('userName', nome || defaultNome);
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            return;
+          }
+        } catch (error) {
+          console.warn('Não foi possível buscar usuário no backend por ID; tentando por email.', error);
+        }
+      }
+
+      // Fallback: buscar por email se não conseguiu por ID
+      try {
+        const response = await axios.get('/api/users');
+        const users = response.data;
+        const user = users.find(u => u.email === email);
+        if (user) {
+          const nome = `${user.name || ''} ${user.last_name || user.surname || ''}`.trim();
+          setUserData({
+            nome: nome || defaultNome,
+            email: user.email
+          });
+          localStorage.setItem('userName', nome || defaultNome);
+          localStorage.setItem('currentUser', JSON.stringify(user));
+          if (user.id) {
+            localStorage.setItem('userId', user.id);
+          }
+          return;
+        }
+      } catch (error) {
+        console.warn('Não foi possível buscar usuário no backend; usando localStorage.', error);
+      }
+
+      fallbackData();
+    };
+
+    fetchUser();
   }, []);
   return (
     <div className="conta">
+      <Header />
+
       <header className="conta-header">
         <div className="conta-profile">
           <div className="conta-avatar" />
@@ -72,7 +146,7 @@ const Conta = () => {
 
       <main className="conta-grid">
         {cards.map(card => (
-          <article key={card.id} className="conta-card">
+          <article key={card.id} className="conta-card" onClick={() => { if (card.id === 'profile') navigate('/conta/informacoes'); }} style={{cursor: card.id === 'profile' ? 'pointer' : 'default'}}>
             <div className="card-icon">{card.icon}</div>
             <div className="card-content">
               <h3>{card.title}</h3>
@@ -85,10 +159,34 @@ const Conta = () => {
         ))}
       </main>
 
-      <footer className="conta-footer">
-        <span>
-          Você pode <a href="#">cancelar sua conta</a> quando quiser.
-        </span>
+      <footer className="footer">
+        <div>
+          <h4>Sobre</h4>
+          <p>Quem somos</p>
+          <p>Trabalhe conosco</p>
+          <p>Termos de uso</p>
+        </div>
+
+        <div>
+          <h4>Ajuda</h4>
+          <p>Central de ajuda</p>
+          <p>Comprar</p>
+          <p>Vender</p>
+        </div>
+
+        <div>
+          <h4>Pagamento</h4>
+          <p>Cartão de crédito</p>
+          <p>Boleto</p>
+          <p>Pix</p>
+        </div>
+
+        <div>
+          <h4>Redes sociais</h4>
+          <p>Instagram</p>
+          <p>Facebook</p>
+          <p>Twitter</p>
+        </div>
       </footer>
     </div>
   );

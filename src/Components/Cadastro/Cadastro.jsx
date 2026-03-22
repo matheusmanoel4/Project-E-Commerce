@@ -23,20 +23,42 @@ const Cadastro = () => {
 
     const payload = {
       "name": name,
-        "last_name": surname,
-        "email": email,
-        "password": password,
-        "role": "admin"
+      "last_name": surname,
+      "email": email,
+      "password": password,
+      "role": "admin"
     };
 
-    try { 
-      const res = await axios.post('/api/users', payload);
+    const userName = `${name} ${surname}`.trim();
 
-      console.log('Usuário cadastrado com sucesso:');
-      localStorage.setItem('userEmail', email);
-      navigate("/login");
+    const newUser = {
+      name,
+      surname,
+      email,
+      password
+    };
+
+    try {
+      const response = await axios.post('/api/users', payload);
+      console.log('Usuário cadastrado com sucesso (API).');
+      if (response.data && response.data.id) {
+        localStorage.setItem('userId', response.data.id);
+      }
     } catch (error) {
-      console.error('Erro ao cadastrar usuário:', error);
+      console.warn('Falha ao cadastrar no backend, usando apenas localStorage:', error);
+    } finally {
+      const usersRaw = localStorage.getItem('users');
+      const users = usersRaw ? JSON.parse(usersRaw) : [];
+      const exists = users.some(u => u.email === email);
+      if (!exists) {
+        users.push(newUser);
+        localStorage.setItem('users', JSON.stringify(users));
+      }
+
+      localStorage.setItem('userEmail', email);
+      localStorage.setItem('userName', userName || email);
+      localStorage.setItem('currentUser', JSON.stringify(newUser));
+      navigate('/login');
     }
   };
 

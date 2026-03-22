@@ -1,0 +1,101 @@
+.perfil-page {
+  background: #f7f9fc;
+  min-height: 100vh;
+  height: 100vh;
+  padding: 0 0 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+.perfil-page .header {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.perfil-page .top-bar {
+  padding: 15px 20px;
+}
+
+.perfil-page .categories {
+  padding: 0 20px 12px;
+}
+
+.perfil-container {
+  max-width: 860px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.footer {
+  background: #0d2a61;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 24px 30px;
+  margin: 40px 0 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+.footer > div {
+  min-width: 170px;
+}
+
+.footer h4 {
+  margin-bottom: 8px;
+}
+
+.perfil-container h1 {
+  margin-bottom: 20px;
+  color: #2c3e50;
+}
+
+.box {
+  margin-bottom: 20px;
+  border: 1px solid #e3e7ee;
+  border-radius: 10px;
+  padding: 18px;
+  background: #fff;
+}
+
+.box h2 {
+  margin-bottom: 14px;
+  color: #34495e;
+  font-size: 1.05rem;
+}
+
+.campo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid #eef1f6;
+}
+
+.campo:first-of-type {
+  border-top: none;
+}
+
+.label {
+  color: #718096;
+  font-weight: 600;
+}
+
+.valor {
+  color: #1f3a5b;
+  text-align: right;
+  max-width: 75%;
+}

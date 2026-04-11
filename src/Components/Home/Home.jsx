@@ -21,14 +21,14 @@ const Home = () => {
         <h2>Categorias populares</h2>
 
         <div className="popular-grid">
-          <div className="pill">Eletrônicos</div>
-          <div className="pill">Moda</div>
-          <div className="pill">Casa e Jardim</div>
-          <div className="pill">Esportes</div>
-          <div className="pill">Veículos</div>
-          <div className="pill">Brinquedos</div>
-          <div className="pill">Beleza</div>
-          <div className="pill">Ferramentas</div>
+          <button className="category-button">Eletrônicos</button>
+          <button className="category-button">Moda</button>
+          <button className="category-button">Casa e Jardim</button>
+          <button className="category-button">Esportes</button>
+          <button className="category-button">Veículos</button>
+          <button className="category-button">Brinquedos</button>
+          <button className="category-button">Beleza</button>
+          <button className="category-button">Ferramentas</button>
         </div>
       </section>
 

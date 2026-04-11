@@ -1,0 +1,86 @@
+.categorias-page {
+  min-height: 100vh;
+  background: #f6f8fb;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.categorias-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 34px 24px 60px;
+}
+
+.categorias-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.categorias-hero h1 {
+  font-size: 36px;
+  margin: 0;
+  color: #0d2a61;
+}
+
+.categorias-hero p {
+  margin: 10px 0 0;
+  color: #4b5563;
+  max-width: 700px;
+  line-height: 1.7;
+}
+
+.back-home {
+  background: #0d2a61;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 14px 24px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.back-home:hover {
+  background: #0a214f;
+}
+
+.categorias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.categoria-card {
+  display: block;
+  text-align: left;
+  width: 100%;
+  background: white;
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 18px 35px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.categoria-card:hover,
+.categoria-card:focus {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 45px rgba(15, 23, 42, 0.12);
+  border-color: #cbd5e1;
+  outline: none;
+}
+
+.categoria-card h2 {
+  margin: 0 0 10px;
+  color: #0f172a;
+  font-size: 20px;
+}
+
+.categoria-card p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.7;
+}

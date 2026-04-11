@@ -146,7 +146,15 @@ const Conta = () => {
 
       <main className="conta-grid">
         {cards.map(card => (
-          <article key={card.id} className="conta-card" onClick={() => { if (card.id === 'profile') navigate('/conta/informacoes'); }} style={{cursor: card.id === 'profile' ? 'pointer' : 'default'}}>
+          <article
+            key={card.id}
+            className="conta-card"
+            onClick={() => {
+              if (card.id === 'profile') navigate('/conta/informacoes');
+              if (card.id === 'security') navigate('/conta/seguranca');
+            }}
+            style={{ cursor: ['profile', 'security'].includes(card.id) ? 'pointer' : 'default' }}
+          >
             <div className="card-icon">{card.icon}</div>
             <div className="card-content">
               <h3>{card.title}</h3>

@@ -93,14 +93,32 @@
   margin-top: 20px;
 }
 
-.pill {
-  background: #ddd;
-  padding: 10px 20px;
+.category-button {
+  background: #f4f4f4;
+  border: 1px solid #ccc;
+  padding: 10px 18px;
   border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  color: #222;
+  font-weight: 600;
+}
+
+.category-button:hover,
+.category-button:focus {
+  background: #e0e0e0;
+  border-color: #999;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.category-button:active {
+  background: #d4d4d4;
+  transform: translateY(0);
 }
 
 .offers {
-  padding: 40px 40px 220px;
+  padding: 40px 40px 20px;
 }
 
 .offers-grid {
@@ -114,6 +132,52 @@
   height: 250px;
   background: white;
   border-radius: 10px;
+}
+
+.backend-docs {
+  padding: 40px;
+  background: #fff;
+  margin: 0 40px 40px;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+}
+
+.backend-docs h2 {
+  margin-bottom: 12px;
+}
+
+.backend-docs p {
+  max-width: 720px;
+  color: #4a5568;
+  margin-bottom: 24px;
+}
+
+.doc-card {
+  background: #f7f9fc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.doc-card h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.doc-card pre {
+  margin: 0;
+  overflow-x: auto;
+  background: #1f2937;
+  color: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.doc-card code {
+  white-space: pre-wrap;
 }
 
 .footer {

@@ -16,6 +16,14 @@ const Header = () => {
     navigate('/conta');
   };
 
+  const handleVender = () => {
+    navigate('/vender');
+  };
+
+  const handleCategorias = () => {
+    navigate('/categorias');
+  };
+
   return (
     <header className="header">
       <div className="top-bar">
@@ -36,12 +44,12 @@ const Header = () => {
       </div>
 
       <div className="categories">
-        <button>Categorias</button>
+        <button onClick={handleCategorias}>Categorias</button>
         <button>Ofertas</button>
         <button>Cupons</button>
         <button>Supermercado</button>
         <button>Moda</button>
-        <button>Vender</button>
+        <button onClick={handleVender}>Vender</button>
         <button>Contato</button>
       </div>
     </header>

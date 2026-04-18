@@ -30,10 +30,6 @@ const InformacoesPerfil = () => {
             <span className="label">Nome e sobrenome</span>
             <span className="valor">{userData.nome}</span>
           </div>
-          <div className="campo">
-            <span className="label">Endereço fiscal</span>
-            <span className="valor">{userData.endereco}</span>
-          </div>
         </section>
 
         <section className="box">

@@ -152,8 +152,9 @@ const Conta = () => {
             onClick={() => {
               if (card.id === 'profile') navigate('/conta/informacoes');
               if (card.id === 'security') navigate('/conta/seguranca');
+              if (card.id === 'addresses') navigate('/conta/enderecos');
             }}
-            style={{ cursor: ['profile', 'security'].includes(card.id) ? 'pointer' : 'default' }}
+            style={{ cursor: ['profile', 'security', 'addresses'].includes(card.id) ? 'pointer' : 'default' }}
           >
             <div className="card-icon">{card.icon}</div>
             <div className="card-content">

@@ -98,3 +98,93 @@
   text-align: right;
   max-width: 75%;
 }
+
+.cep-input {
+  width: 220px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d2dde8;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #1f3a5b;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cep-input:focus {
+  outline: none;
+  border-color: #4f8cff;
+  box-shadow: 0 0 0 4px rgba(79, 140, 255, 0.12);
+}
+
+.actions-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 16px 0 0;
+}
+
+.save-cep-button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2f6ff0 0%, #4b8dff 100%);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 18px rgba(47, 111, 240, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.save-cep-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px rgba(47, 111, 240, 0.22);
+}
+
+.save-cep-button:active {
+  opacity: 0.94;
+  transform: translateY(0);
+}
+
+.save-cep-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cep-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.cep-row .valor,
+.cep-row .label {
+  align-self: center;
+}
+
+.cep-field-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.cep-input {
+  flex: 1;
+  width: 220px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d2dde8;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #1f3a5b;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cep-input:focus {
+  outline: none;
+  border-color: #4f8cff;
+  box-shadow: 0 0 0 4px rgba(79, 140, 255, 0.12);
+}

@@ -7,6 +7,7 @@ import Categorias from './Components/Pages/Categorias';
 import Conta from './Components/Minha conta/Conta';
 import InformacoesPerfil from './Components/Conta/InformaçõesPerfil';
 import Seguranca from './Components/Conta/Seguranca';
+import Enderecos from './Components/Conta/Enderecos';
 import { Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
         <Route path="/conta" element={<Conta />} />
         <Route path="/conta/informacoes" element={<InformacoesPerfil />} />
         <Route path="/conta/seguranca" element={<Seguranca />} />
+        <Route path="/conta/enderecos" element={<Enderecos />} />
         <Route path="/" element={<Login />} />
       </Routes>
     </div>

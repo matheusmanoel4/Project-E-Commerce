@@ -58,6 +58,8 @@ const Cadastro = () => {
       localStorage.setItem('userEmail', email);
       localStorage.setItem('userName', userName || email);
       localStorage.setItem('currentUser', JSON.stringify(newUser));
+      localStorage.setItem('userAddress', '');
+      localStorage.setItem('userCEP', '');
       navigate('/login');
     }
   };

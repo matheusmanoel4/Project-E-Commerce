@@ -1,9 +1,19 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Header.css';
 
 const Header = () => {
   const navigate = useNavigate();
+  const [userProfilePhoto, setUserProfilePhoto] = useState('');
+  const [userName, setUserName] = useState('');
+
+  useEffect(() => {
+    const email = localStorage.getItem('userEmail') || '';
+    const name = localStorage.getItem('userName') || '';
+    const photo = email ? localStorage.getItem(`userProfilePhoto_${email}`) || '' : '';
+    setUserProfilePhoto(photo);
+    setUserName(name);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('currentUser');
@@ -24,10 +34,14 @@ const Header = () => {
     navigate('/categorias');
   };
 
+  const handleHome = () => {
+    navigate('/home');
+  };
+
   return (
     <header className="header">
       <div className="top-bar">
-        <h2 className="logo">MercadoShop</h2>
+        <button className="logo-button" onClick={handleHome}>MercadoShop</button>
 
         <input
           type="text"
@@ -36,6 +50,14 @@ const Header = () => {
         />
 
         <div className="menu-right">
+          <div className="user-profile-menu">
+            {userProfilePhoto ? (
+              <img src={userProfilePhoto} alt="Avatar" className="header-avatar" />
+            ) : (
+              <div className="header-avatar-placeholder">{userName.charAt(0).toUpperCase()}</div>
+            )}
+            <span className="user-name-header">{userName || 'Usuário'}</span>
+          </div>
           <button onClick={handleConta}>Minha Conta</button>
           <button>Compras</button>
           <button>Favoritos</button>

@@ -49,6 +49,11 @@
   font-weight: bold;
   font-size: 24px;
   box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+  object-fit: cover;
+}
+
+.conta-avatar-placeholder {
+  background: linear-gradient(135deg, #0d2a61 0%, #0052cc 100%);
 }
 
 .conta-user h2 {

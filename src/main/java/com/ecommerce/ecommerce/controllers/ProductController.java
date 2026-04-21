@@ -38,6 +38,15 @@ public class ProductController {
         return ResponseEntity.ok(product);
     }
 
+    @GetMapping("/name/{name}")
+    public ResponseEntity getProductsByName(@PathVariable String name) {
+        var products = productRepository.findByNameContainingIgnoreCase(name)
+            .stream()
+            .map(ResponseProduct::new)
+            .toList();
+        return ResponseEntity.ok(products);
+    }
+
 
     @PostMapping
     public ResponseEntity creatProducts(@RequestBody @Validated RequestProduct data){

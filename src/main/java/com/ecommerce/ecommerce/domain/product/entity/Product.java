@@ -9,7 +9,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -37,8 +36,9 @@ public class Product {
     private int id;
     private String name;
     private String description;
-    @Lob
+    @Column(name = "image", columnDefinition = "bytea")
     private byte[] image;
+    @Column(name = "imagecontenttype")
     private String imageContentType;
     private Double price;
     private int category_id;

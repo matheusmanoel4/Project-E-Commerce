@@ -1,10 +1,10 @@
 package com.ecommerce.ecommerce.controllers;
 
 
-import com.ecommerce.ecommerce.domain.user.RegisterDTO;
-import com.ecommerce.ecommerce.domain.user.RequestUser;
-import com.ecommerce.ecommerce.domain.user.ResponseUser;
-import com.ecommerce.ecommerce.domain.user.User;
+import com.ecommerce.ecommerce.domain.user.dto.RegisterDTO;
+import com.ecommerce.ecommerce.domain.user.dto.RequestUser;
+import com.ecommerce.ecommerce.domain.user.dto.ResponseUser;
+import com.ecommerce.ecommerce.domain.user.entity.User;
 import com.ecommerce.ecommerce.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

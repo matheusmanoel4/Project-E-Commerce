@@ -1,4 +1,4 @@
-package com.ecommerce.ecommerce.domain.user;
+package com.ecommerce.ecommerce.domain.user.entity;
 
 import lombok.Getter;
 

@@ -1,4 +1,7 @@
-package com.ecommerce.ecommerce.domain.user;
+package com.ecommerce.ecommerce.domain.user.dto;
+
+import com.ecommerce.ecommerce.domain.user.entity.User;
+import com.ecommerce.ecommerce.domain.user.entity.UserRole;
 
 public record ResponseUser(
     Integer id,

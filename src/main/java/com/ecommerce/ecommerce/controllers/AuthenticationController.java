@@ -1,8 +1,8 @@
 package com.ecommerce.ecommerce.controllers;
 
-import com.ecommerce.ecommerce.domain.user.AuthenticationDTO;
-import com.ecommerce.ecommerce.domain.user.LoginResponseDTO;
-import com.ecommerce.ecommerce.domain.user.User;
+import com.ecommerce.ecommerce.domain.user.dto.AuthenticationDTO;
+import com.ecommerce.ecommerce.domain.user.dto.LoginResponseDTO;
+import com.ecommerce.ecommerce.domain.user.entity.User;
 import com.ecommerce.ecommerce.security.Security.TokenService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

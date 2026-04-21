@@ -1,6 +1,18 @@
-package com.ecommerce.ecommerce.domain.user;
+package com.ecommerce.ecommerce.domain.user.entity;
 
-import jakarta.persistence.*;
+import com.ecommerce.ecommerce.domain.user.dto.RegisterDTO;
+import com.ecommerce.ecommerce.domain.user.dto.RequestUser;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,7 +42,7 @@ public class User implements UserDetails {
     private String password;
     @Enumerated(EnumType.STRING)
     private UserRole role;
-    
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime created_at;
 
@@ -40,14 +52,13 @@ public class User implements UserDetails {
         this.email = data.email();
         this.password = data.password();
         this.role = data.role();
-
     }
 
     @PrePersist
     protected void onCreate() {
         this.created_at = LocalDateTime.now();
     }
-    
+
     public void updateFromRequest(RequestUser requestUser) {
         if (requestUser.name() != null) {
             this.name = requestUser.name();
@@ -91,7 +102,6 @@ public class User implements UserDetails {
                 return List.of(new SimpleGrantedAuthority("ROLE_USER"));
         }
     }
-
 
     @Override
     public String getUsername() {

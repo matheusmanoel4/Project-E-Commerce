@@ -2,10 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Header.css';
 
-const Header = () => {
+const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
   const navigate = useNavigate();
   const [userProfilePhoto, setUserProfilePhoto] = useState('');
   const [userName, setUserName] = useState('');
+  const [localSearchValue, setLocalSearchValue] = useState('');
+
+  const isSearchControlled = typeof onSearchChange === 'function';
+  const currentSearchValue = isSearchControlled ? searchValue : localSearchValue;
 
   useEffect(() => {
     const email = localStorage.getItem('userEmail') || '';
@@ -38,16 +42,56 @@ const Header = () => {
     navigate('/home');
   };
 
+  const handleSearchInputChange = (event) => {
+    const value = event.target.value;
+
+    if (isSearchControlled) {
+      onSearchChange(value);
+      return;
+    }
+
+    setLocalSearchValue(value);
+  };
+
+  const handleSearchSubmit = () => {
+    const normalizedSearch = currentSearchValue.trim();
+
+    if (typeof onSearchSubmit === 'function') {
+      onSearchSubmit(normalizedSearch);
+      return;
+    }
+
+    if (!normalizedSearch) {
+      return;
+    }
+
+    navigate(`/pesquisa?q=${encodeURIComponent(normalizedSearch)}`);
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      handleSearchSubmit();
+    }
+  };
+
   return (
     <header className="header">
       <div className="top-bar">
         <button className="logo-button" onClick={handleHome}>MercadoShop</button>
 
-        <input
-          type="text"
-          placeholder="Buscar produtos, marcas e muito mais..."
-          className="search"
-        />
+        <div className="search-container">
+          <input
+            type="text"
+            placeholder="Buscar produtos, marcas e muito mais..."
+            className="search"
+            value={currentSearchValue}
+            onChange={handleSearchInputChange}
+            onKeyDown={handleSearchKeyDown}
+          />
+          <button type="button" className="search-button" onClick={handleSearchSubmit}>
+            Pesquisar
+          </button>
+        </div>
 
         <div className="menu-right">
           <div className="user-profile-menu">

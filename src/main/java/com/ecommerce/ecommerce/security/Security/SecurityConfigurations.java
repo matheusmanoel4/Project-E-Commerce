@@ -35,6 +35,11 @@ public class SecurityConfigurations {
                 .requestMatchers(HttpMethod.PUT, "/products", "/products/**").hasAnyRole("SELLER", "ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/products", "/products/**").hasAnyRole("SELLER", "ADMIN")
 
+                .requestMatchers(HttpMethod.GET, "/stores", "/stores/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/stores", "/stores/**").hasAnyRole("SELLER", "ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/stores", "/stores/**").hasAnyRole("SELLER", "ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/stores", "/stores/**").hasAnyRole("SELLER", "ADMIN")
+
                 .anyRequest().authenticated()
             ).addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
             .build();

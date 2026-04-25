@@ -1,5 +1,6 @@
 package com.ecommerce.ecommerce.domain.product.dto;
 import com.ecommerce.ecommerce.domain.product.entity.Product;
+
 public record ResponseProduct(
     Integer id,
     String name,

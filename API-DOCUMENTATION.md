@@ -8,21 +8,28 @@ http://localhost:8080
 
 - Login gera um JWT em `/auth/login`.
 - Endpoints protegidos exigem header `Authorization: Bearer <token>`.
-- Regras atuais:
+- O usuario autenticado no token eh usado automaticamente para operacoes como: criar loja (owner), criar produto (seller), etc.
+
+Regras atuais:
 - `GET /users` e `GET /users/{id}`: publico
 - `POST/PUT/DELETE /users`: publico
 - `GET /products`, `GET /products/{id}`, `GET /products/name/{name}`: publico
 - `GET /products/{id}/photo`: publico
 - `GET /products/{id}/photos`: publico
 - `GET /products/{id}/photos/{photoId}`: publico
-- `POST/PUT/DELETE /products`: requer `ROLE_SELLER` ou `ROLE_ADMIN`
-- `POST /products/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN`
-- `PUT /products/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN`
+- `POST/PUT/DELETE /products`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
+- `POST /products/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
+- `PUT /products/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
+- `GET /categories`: publico
+- `GET /categories/{id}`: publico
+- `POST/PUT/DELETE /categories`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
 - `GET /stores`, `GET /stores/{id}`: publico
+- `GET /stores/my`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token (retorna loja do usuario autenticado)
 - `GET /stores/{id}/photo`: publico
-- `POST/PUT/DELETE /stores`: requer `ROLE_SELLER` ou `ROLE_ADMIN`
-- `POST /stores/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN`
-- `PUT /stores/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN`
+- `POST /stores`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token (owner vinculado ao usuario autenticado)
+- `PUT/DELETE /stores`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
+- `POST /stores/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
+- `PUT /stores/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
 
 ---
 
@@ -161,14 +168,34 @@ Response 200:
     "description": "Camisa preta",
     "price": 89.9,
     "category_id": 1,
-    "stock": 10
+    "stock": 10,
+    "photo_url": "/products/1/photo"
   }
 ]
 ```
 
+Observacao:
+- `category_id` referencia a tabela `categories`
+- a categoria precisa existir antes da criacao/atualizacao do produto
+- `photo_url` aponta para a foto de capa do produto e pode ser usado direto no front
+
 ### GET /products/{id}
 
 Busca produto por id.
+
+Response 200:
+
+```json
+{
+  "id": 1,
+  "name": "Camisa",
+  "description": "Camisa preta",
+  "price": 89.9,
+  "category_id": 1,
+  "stock": 10,
+  "photo_url": "/products/1/photo"
+}
+```
 
 ### GET /products/name/{name}
 
@@ -176,6 +203,26 @@ Busca produtos por nome (contains, case-insensitive).
 
 Exemplo:
 - `GET /products/name/cam`
+
+Response 200:
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Camisa",
+    "description": "Camisa preta",
+    "price": 89.9,
+    "category_id": 1,
+    "stock": 10,
+    "photo_url": "/products/1/photo"
+  }
+]
+```
+
+Observacao:
+- `photo_url` aponta para a foto de capa do produto
+- o front pode usar essa URL para exibir a imagem diretamente ou em uma galeria
 
 ### POST /products
 
@@ -224,7 +271,8 @@ Response 200:
   "description": "Camisa preta premium",
   "price": 99.9,
   "category_id": 1,
-  "stock": 5
+  "stock": 5,
+  "photo_url": "/products/1/photo"
 }
 ```
 
@@ -311,6 +359,209 @@ Response 404:
 
 ---
 
+## Categories
+
+Categorias sao usadas como tabela de apoio para os produtos.
+
+### GET /categories
+
+Lista todas as categorias.
+
+Response 200:
+
+```json
+[
+  {
+    "id": 1,
+    "description": "Camisetas",
+    "active": true,
+    "createdAt": "2026-04-30T10:15:30",
+    "updatedAt": "2026-04-30T10:15:30"
+  }
+]
+```
+
+### GET /categories/{id}
+
+Busca categoria por id.
+
+Response 200:
+
+```json
+{
+  "id": 1,
+  "description": "Camisetas",
+  "active": true,
+  "createdAt": "2026-04-30T10:15:30",
+  "updatedAt": "2026-04-30T10:15:30"
+}
+```
+
+Response 404:
+- quando a categoria nao existir
+
+### POST /categories
+
+Cria categoria.
+
+Acesso: `ROLE_SELLER` ou `ROLE_ADMIN`.
+
+Request body:
+
+```json
+{
+  "description": "Camisetas",
+  "active": true
+}
+```
+
+Response 200:
+
+```json
+{
+  "id": 1,
+  "description": "Camisetas",
+  "active": true,
+  "createdAt": "2026-04-30T10:15:30",
+  "updatedAt": "2026-04-30T10:15:30"
+}
+```
+
+### PUT /categories/{id}
+
+Atualiza categoria.
+
+Acesso: `ROLE_SELLER` ou `ROLE_ADMIN`.
+
+Request body:
+
+```json
+{
+  "description": "Camisetas Masculinas",
+  "active": false
+}
+```
+
+Response 200:
+
+```json
+{
+  "id": 1,
+  "description": "Camisetas Masculinas",
+  "active": false,
+  "createdAt": "2026-04-30T10:15:30",
+  "updatedAt": "2026-04-30T10:20:00"
+}
+```
+
+### DELETE /categories/{id}
+
+Remove categoria.
+
+Acesso: `ROLE_SELLER` ou `ROLE_ADMIN`.
+
+Response 204: sem corpo.
+
+Campos da tabela `categories`:
+- `id`
+- `description`
+- `active`
+- `created_at`
+- `updated_at`
+
+Relacao:
+- `products.category_id` referencia `categories.id`
+
+---
+
+## Sales
+
+Vendas sao registradas na tabela `vendas`.
+
+O fluxo atual funciona como um checkout simples: o front envia o `usuario_id` e uma lista de `itens`, e o backend cria as vendas correspondentes para cada produto.
+
+Autenticacao:
+- requer JWT valido
+
+Campos da tabela `vendas`:
+- `id`
+- `usuario_id`
+- `produto_id`
+- `valor`
+- `dt_efetuado`
+
+Relacoes:
+- `usuario_id` referencia `users.id`
+- `produto_id` referencia `products.id`
+
+### POST /sales/checkout
+
+Cria uma venda para cada unidade informada, reduz o estoque conforme a quantidade e retorna o resumo da operacao.
+
+Request body:
+
+```json
+{
+  "usuario_id": 1,
+  "itens": [
+    {
+      "produto_id": 2,
+      "quantidade": 1
+    },
+    {
+      "produto_id": 5,
+      "quantidade": 3
+    }
+  ]
+}
+```
+
+Response 200:
+
+```json
+{
+  "vendas": [
+    {
+      "id": 20,
+      "usuario_id": 1,
+      "produto_id": 2,
+      "valor": 89.9,
+      "dt_efetuado": "2026-04-30T10:15:30"
+    },
+    {
+      "id": 21,
+      "usuario_id": 1,
+      "produto_id": 5,
+      "valor": 129.9,
+      "dt_efetuado": "2026-04-30T10:15:30"
+    }
+  ],
+  "total": 219.8
+}
+```
+
+Possiveis erros:
+- `400 Bad Request`: lista vazia, produto sem estoque
+- `404 Not Found`: usuario ou produto nao encontrado
+
+Observacao:
+- se um item vier com `quantidade: 3`, o backend grava 3 vendas separadas para aquele produto
+- isso facilita o envio incremental do carrinho no mesmo JSON
+
+### GET /sales
+
+Lista todas as vendas cadastradas.
+
+### GET /sales/{id}
+
+Busca uma venda por id.
+
+### GET /sales/user/{userId}
+
+Lista as vendas de um usuario especifico.
+
+---
+
 ## Stores
 
 ### GET /stores
@@ -337,13 +588,57 @@ Response 200:
 
 Busca loja por id.
 
-### POST /stores
+### GET /stores/my
 
-Cria loja.
+Busca a loja do usuario autenticado.
 
 Acesso: `ROLE_SELLER` ou `ROLE_ADMIN`.
 
-Observacao: o dono (`owner`) e obtido do usuario autenticado no token.
+Autenticacao:
+- requer header `Authorization: Bearer <token>` valido
+- retorna a loja vinculada ao usuario autenticado no token
+
+Request headers:
+```
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+Response 200:
+
+```json
+{
+  "id": 1,
+  "name": "Minha Loja",
+  "description": "Loja de roupas",
+  "email": "loja@email.com",
+  "phone": "11999999999",
+  "document": "12345678000199",
+  "documentType": "CNPJ"
+}
+```
+
+Response 404:
+- quando usuario nao possui loja vinculada
+
+Possiveis erros:
+- `401 Unauthorized`: token invalido ou expirado
+- `403 Forbidden`: usuario nao tem permissao
+
+### POST /stores
+
+Cria loja vinculada ao usuario autenticado.
+
+Acesso: `ROLE_SELLER` ou `ROLE_ADMIN`.
+
+Autenticacao:
+- requer header `Authorization: Bearer <token>` valido
+- o dono (`owner`) da loja é obtido automaticamente do usuario autenticado no token
+- nao precisa enviar `owner_id` no payload
+
+Request headers:
+```
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
 
 Request body:
 
@@ -359,6 +654,10 @@ Request body:
 ```
 
 Response 200: sem corpo.
+
+Possiveis erros:
+- `401 Unauthorized`: token invalido ou expirado
+- `403 Forbidden`: usuario nao tem permissao para criar loja
 
 ### PUT /stores/{id}
 

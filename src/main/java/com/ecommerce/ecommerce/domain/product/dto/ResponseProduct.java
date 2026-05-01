@@ -7,9 +7,18 @@ public record ResponseProduct(
     String description,
     Double price,
     int category_id,
-    int stock
+    int stock,
+    String photo_url
 ) {
     public ResponseProduct(Product product) {
-        this(product.getId(), product.getName(), product.getDescription(), product.getPrice(), product.getCategory_id(), product.getStock());
+        this(
+            product.getId(),
+            product.getName(),
+            product.getDescription(),
+            product.getPrice(),
+            product.getCategory_id(),
+            product.getStock(),
+            "/products/" + product.getId() + "/photo"
+        );
     }
 }

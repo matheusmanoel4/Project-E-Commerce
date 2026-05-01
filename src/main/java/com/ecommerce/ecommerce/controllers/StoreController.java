@@ -35,6 +35,7 @@ import java.util.List;
 public class StoreController {
     @Autowired
     private StoreRepository storeRepository;
+
     @Autowired
     private StorePhotoRepository storePhotoRepository;
 
@@ -48,6 +49,19 @@ public class StoreController {
     public ResponseEntity getAStore(@PathVariable Integer id){
         var store = storeRepository.findById(id);
         return ResponseEntity.ok(store);
+    }
+
+    @GetMapping("/my")
+    public ResponseEntity getMyStore(){
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User authenticatedUser = (User) auth.getPrincipal();
+        var stores = storeRepository.findByOwner_id(authenticatedUser.getId());
+        
+        if (stores.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        return ResponseEntity.ok(new ResponseStore(stores.get(0)));
     }
 
     @PostMapping

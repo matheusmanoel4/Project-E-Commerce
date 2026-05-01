@@ -127,7 +127,16 @@ const PesquisaProdutos = () => {
               <section className="produtos-grid">
                 {products.map((product) => (
                   <article className="produto-card" key={product.id}>
-                    <div className="produto-imagem-placeholder" aria-hidden="true"></div>
+                    {product.photo_url ? (
+                      <img
+                        className="produto-imagem"
+                        src={`/api${product.photo_url}`}
+                        alt={product.name}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="produto-imagem-placeholder" aria-hidden="true"></div>
+                    )}
                     <div className="produto-info">
                       <h2>{product.name}</h2>
                       <p className="produto-preco">{brlFormatter.format(Number(product.price) || 0)}</p>

@@ -26,7 +26,7 @@ const Cadastro = () => {
       "last_name": surname,
       "email": email,
       "password": password,
-      "role": "admin"
+      "role": "user"
     };
 
     const userName = `${name} ${surname}`.trim();

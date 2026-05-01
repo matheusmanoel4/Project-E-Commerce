@@ -1,7 +1,36 @@
 import "./Home.css";
+import { useState, useEffect, useMemo } from "react";
+import axios from "axios";
 import Header from "../Shared/Header";
 
 const Home = () => {
+  const [randomProducts, setRandomProducts] = useState([]);
+
+  const brlFormatter = useMemo(() => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), []);
+
+  useEffect(() => {
+    const loadRandomProducts = async () => {
+      try {
+        const resp = await axios.get('/api/products');
+        const allProducts = Array.isArray(resp.data) ? resp.data : [];
+        
+        if (allProducts.length === 0) {
+          setRandomProducts([]);
+          return;
+        }
+
+        // embaralhar e pegar até 5 produtos aleatórios
+        const shuffled = [...allProducts].sort(() => Math.random() - 0.5);
+        setRandomProducts(shuffled.slice(0, 5));
+      } catch (err) {
+        console.warn('Erro ao carregar produtos aleatórios:', err);
+        setRandomProducts([]);
+      }
+    };
+
+    loadRandomProducts();
+  }, []);
+
   return (
     <div className="home">
       <Header />
@@ -36,11 +65,29 @@ const Home = () => {
         <h2>Ofertas do dia</h2>
 
         <div className="offers-grid">
-          <div className="offer-card"></div>
-          <div className="offer-card"></div>
-          <div className="offer-card"></div>
-          <div className="offer-card"></div>
-          <div className="offer-card"></div>
+          {randomProducts.length === 0 ? (
+            <>
+              <div className="offer-card"></div>
+              <div className="offer-card"></div>
+              <div className="offer-card"></div>
+              <div className="offer-card"></div>
+              <div className="offer-card"></div>
+            </>
+          ) : (
+            randomProducts.map((product) => (
+              <div className="offer-card" key={product.id}>
+                {product.photo_url ? (
+                  <img src={`/api${product.photo_url}`} alt={product.name} className="offer-image" />
+                ) : (
+                  <div className="offer-image placeholder" />
+                )}
+                <div className="offer-info">
+                  <h4>{product.name}</h4>
+                  <p className="offer-price">{brlFormatter.format(Number(product.price) || 0)}</p>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </section>
 

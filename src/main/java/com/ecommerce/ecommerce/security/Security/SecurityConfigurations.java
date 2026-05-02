@@ -42,7 +42,7 @@ public class SecurityConfigurations {
 
                 .requestMatchers(HttpMethod.GET, "/stores/my").hasAnyRole("SELLER", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/stores", "/stores/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/stores", "/stores/**").hasAnyRole("SELLER", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/stores", "/stores/**").hasAnyRole("SELLER", "ADMIN", "USER")
                 .requestMatchers(HttpMethod.PUT, "/stores", "/stores/**").hasAnyRole("SELLER", "ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/stores", "/stores/**").hasAnyRole("SELLER", "ADMIN")
 

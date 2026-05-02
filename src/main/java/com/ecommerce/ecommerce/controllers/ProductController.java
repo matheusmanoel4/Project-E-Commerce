@@ -2,6 +2,8 @@ package com.ecommerce.ecommerce.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,9 +20,12 @@ import com.ecommerce.ecommerce.domain.product.dto.ResponseProductPhoto;
 import com.ecommerce.ecommerce.domain.product.entity.ProductPhoto;
 import com.ecommerce.ecommerce.repositories.ProductRepository;
 import com.ecommerce.ecommerce.repositories.ProductPhotoRepository;
+import com.ecommerce.ecommerce.repositories.StoreRepository;
 import com.ecommerce.ecommerce.domain.product.dto.RequestProduct;
 import com.ecommerce.ecommerce.domain.product.entity.Product;
 import com.ecommerce.ecommerce.domain.product.dto.ResponseProduct;
+import com.ecommerce.ecommerce.domain.store.entity.Store;
+import com.ecommerce.ecommerce.domain.user.entity.User;
 
 import java.io.IOException;
 import java.util.List;
@@ -35,6 +40,8 @@ public class ProductController {
     private ProductRepository productRepository;
     @Autowired
     private ProductPhotoRepository productPhotoRepository;
+    @Autowired
+    private StoreRepository storeRepository;
 
     @GetMapping
     public ResponseEntity getAllProducts (){
@@ -60,7 +67,20 @@ public class ProductController {
 
     @PostMapping
     public ResponseEntity creatProducts(@RequestBody @Validated RequestProduct data){
+        // Obter usuário autenticado
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User authenticatedUser = (User) auth.getPrincipal();
+        
+        // Buscar loja do usuário autenticado
+        var stores = storeRepository.findByOwner_id(authenticatedUser.getId());
+        if (stores.isEmpty()) {
+            return ResponseEntity.status(403).body("Usuário não tem loja vinculada");
+        }
+        
+        Store userStore = stores.get(0);
+        
         var newProduct = (new Product(data));
+        newProduct.setStore(userStore);
         productRepository.save(newProduct);
         return ResponseEntity.ok().build();
     }

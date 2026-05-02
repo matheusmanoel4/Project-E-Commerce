@@ -20,10 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ecommerce.ecommerce.domain.store.entity.StorePhoto;
 import com.ecommerce.ecommerce.repositories.StoreRepository;
 import com.ecommerce.ecommerce.repositories.StorePhotoRepository;
+import com.ecommerce.ecommerce.repositories.ProductRepository;
 import com.ecommerce.ecommerce.domain.store.dto.RequestStore;
 import com.ecommerce.ecommerce.domain.store.dto.ResponseStore;
 import com.ecommerce.ecommerce.domain.store.entity.Store;
 import com.ecommerce.ecommerce.domain.user.entity.User;
+import com.ecommerce.ecommerce.domain.product.dto.ResponseProduct;
 
 import java.io.IOException;
 import java.util.List;
@@ -38,6 +40,9 @@ public class StoreController {
 
     @Autowired
     private StorePhotoRepository storePhotoRepository;
+    
+    @Autowired
+    private ProductRepository productRepository;
 
     @GetMapping
     public ResponseEntity getAllStores (){
@@ -49,6 +54,22 @@ public class StoreController {
     public ResponseEntity getAStore(@PathVariable Integer id){
         var store = storeRepository.findById(id);
         return ResponseEntity.ok(store);
+    }
+
+    @GetMapping("/{id}/products")
+    public ResponseEntity getStoreProducts(@PathVariable Integer id) {
+        // Verificar se a loja existe
+        if (!storeRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        // Buscar produtos da loja
+        var products = productRepository.findByStore_Id(id)
+            .stream()
+            .map(ResponseProduct::new)
+            .toList();
+        
+        return ResponseEntity.ok(products);
     }
 
     @GetMapping("/my")

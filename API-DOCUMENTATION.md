@@ -17,13 +17,14 @@ Regras atuais:
 - `GET /products/{id}/photo`: publico
 - `GET /products/{id}/photos`: publico
 - `GET /products/{id}/photos/{photoId}`: publico
-- `POST/PUT/DELETE /products`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
+- `POST/PUT/DELETE /products`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token (produto vinculado a loja do usuario)
 - `POST /products/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
 - `PUT /products/{id}/photo`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
 - `GET /categories`: publico
 - `GET /categories/{id}`: publico
 - `POST/PUT/DELETE /categories`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token
 - `GET /stores`, `GET /stores/{id}`: publico
+- `GET /stores/{id}/products`: publico (lista produtos da loja)
 - `GET /stores/my`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token (retorna loja do usuario autenticado)
 - `GET /stores/{id}/photo`: publico
 - `POST /stores`: requer `ROLE_SELLER` ou `ROLE_ADMIN` + Bearer token (owner vinculado ao usuario autenticado)
@@ -154,9 +155,11 @@ Response 204: sem corpo.
 
 ## Products
 
+Produtos sao itens criados por vendedores (dono de loja). Cada produto pertence a uma loja especifica.
+
 ### GET /products
 
-Lista produtos.
+Lista todos os produtos (publico).
 
 Response 200:
 
@@ -181,7 +184,7 @@ Observacao:
 
 ### GET /products/{id}
 
-Busca produto por id.
+Busca produto por id (publico).
 
 Response 200:
 
@@ -199,7 +202,7 @@ Response 200:
 
 ### GET /products/name/{name}
 
-Busca produtos por nome (contains, case-insensitive).
+Busca produtos por nome (contains, case-insensitive) (publico).
 
 Exemplo:
 - `GET /products/name/cam`
@@ -226,9 +229,14 @@ Observacao:
 
 ### POST /products
 
-Cria produto.
+Cria produto vinculado a loja do usuario autenticado.
 
 Acesso: `ROLE_SELLER` ou `ROLE_ADMIN`.
+
+Autenticacao:
+- requer header `Authorization: Bearer <token>` valido
+- o produto sera vinculado automaticamente a loja do usuario autenticado
+- usuario deve ter uma loja criada previamente
 
 Request body:
 
@@ -243,6 +251,10 @@ Request body:
 ```
 
 Response 200: sem corpo.
+
+Possiveis erros:
+- `401 Unauthorized`: token invalido ou expirado
+- `403 Forbidden`: usuario nao tem permissao ou nao possui loja vinculada
 
 ### PUT /products/{id}
 
@@ -587,6 +599,32 @@ Response 200:
 ### GET /stores/{id}
 
 Busca loja por id.
+
+### GET /stores/{id}/products
+
+Lista todos os produtos da loja especificada.
+
+Response 200:
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Camisa",
+    "description": "Camisa preta",
+    "price": 89.9,
+    "category_id": 1,
+    "stock": 10,
+    "photo_url": "/products/1/photo"
+  }
+]
+```
+
+Response 404:
+- quando a loja nao existe
+
+Observacao:
+- endpoint publico, lista apenas produtos vinculados a loja
 
 ### GET /stores/my
 

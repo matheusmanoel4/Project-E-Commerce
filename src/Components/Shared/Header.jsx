@@ -31,7 +31,7 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
   };
 
   const handleVender = () => {
-    navigate('/vender');
+    navigate('/loja');
   };
 
   const handleCategorias = () => {

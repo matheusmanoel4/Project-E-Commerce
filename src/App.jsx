@@ -2,7 +2,6 @@ import './App.css';
 import Login from './Components/Login/Login';
 import Cadastro from './Components/Cadastro/Cadastro';
 import Home from './Components/Home/Home';
-import Vender from './Components/Home/Vender';
 import StorePage from './Components/Store/StorePage';
 import Categorias from './Components/Pages/Categorias';
 import PesquisaProdutos from './Components/Pages/PesquisaProdutos';
@@ -21,7 +20,7 @@ function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/pesquisa" element={<PesquisaProdutos />} />
         <Route path="/categorias" element={<Categorias />} />
-        <Route path="/vender" element={<Vender />} />
+        <Route path="/loja" element={<StorePage />} />
         <Route path="/loja/:id" element={<StorePage />} />
         <Route path="/conta" element={<Conta />} />
         <Route path="/conta/informacoes" element={<InformacoesPerfil />} />

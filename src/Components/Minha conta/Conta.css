@@ -179,3 +179,17 @@ body, html, #root {
   margin-bottom: 8px;
 }
 
+@media (max-width: 900px) {
+  .conta-profile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .conta-avatar {
+    margin-bottom: 12px;
+  }
+
+  .conta-card {
+    grid-template-columns: 1fr;
+  }
+}

@@ -9,9 +9,13 @@ const StorePage = () => {
   const navigate = useNavigate();
   const [store, setStore] = useState(null);
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(id));
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('products');
+  const [storeForm, setStoreForm] = useState({ name: '', description: '', email: '', phone: '', document: '', documentType: 'CNPJ' });
+  const [createStoreError, setCreateStoreError] = useState('');
+  const [createStoreSuccess, setCreateStoreSuccess] = useState('');
+  const [checkingStore, setCheckingStore] = useState(false);
 
   const brlFormatter = useMemo(() => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), []);
 
@@ -93,7 +97,91 @@ const StorePage = () => {
     }
   };
 
+  const handleStoreFormChange = (event) => {
+    const { name, value } = event.target;
+    setStoreForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleStoreCreateSubmit = async (event) => {
+    event.preventDefault();
+    setCreateStoreError('');
+    setCreateStoreSuccess('');
+
+    if (!localAuthToken) {
+      setCreateStoreError('Faça login novamente para cadastrar a loja.');
+      navigate('/login');
+      return;
+    }
+
+    if (!storeForm.name || !storeForm.description || !storeForm.email || !storeForm.document || !storeForm.documentType) {
+      setCreateStoreError('Por favor, preencha todos os campos obrigatórios da loja.');
+      return;
+    }
+
+    try {
+      const payload = {
+        name: storeForm.name,
+        description: storeForm.description,
+        email: storeForm.email,
+        phone: storeForm.phone,
+        document: storeForm.document,
+        documentType: storeForm.documentType
+      };
+
+      const storeResp = await axios.post('/api/stores', payload, {
+        headers: { Authorization: `Bearer ${localAuthToken}` }
+      });
+
+      const createdStore = storeResp.data;
+
+      const localUserIdStored = localStorage.getItem('userId');
+      if (localUserIdStored) {
+        try {
+          const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+          await axios.put(`/api/users/${localUserIdStored}`, {
+            name: currentUser.name,
+            last_name: currentUser.surname || currentUser.last_name,
+            email: currentUser.email,
+            password: currentUser.password,
+            role: 'seller'
+          }, {
+            headers: { Authorization: `Bearer ${localAuthToken}` }
+          });
+        } catch (roleErr) {
+          console.warn('Erro ao atualizar role para seller:', roleErr);
+        }
+      }
+
+      if (createdStore && createdStore.id) {
+        setCreateStoreSuccess('Sua loja foi cadastrada com sucesso. Redirecionando...');
+        navigate(`/loja/${createdStore.id}`, { replace: true });
+        return;
+      }
+
+      setCreateStoreSuccess('Sua loja foi cadastrada com sucesso.');
+      setStoreForm({ name: '', description: '', email: '', phone: '', document: '', documentType: 'CNPJ' });
+    } catch (requestError) {
+      console.error('Erro ao cadastrar loja:', requestError);
+
+      if (requestError.response?.status === 401) {
+        setCreateStoreError('Token inválido ou expirado. Faça login novamente.');
+        localStorage.removeItem('authToken');
+        navigate('/login');
+        return;
+      }
+
+      if (requestError.response?.status === 403) {
+        setCreateStoreError('Seu usuário não tem permissão para criar loja.');
+        return;
+      }
+
+      setCreateStoreError('Não foi possível cadastrar a loja agora.');
+    }
+  };
+
   useEffect(() => {
+    if (!id) return;
+
     const load = async () => {
       setLoading(true);
       try {
@@ -129,6 +217,145 @@ const StorePage = () => {
 
     load();
   }, [id]);
+
+  useEffect(() => {
+    if (id) return;
+    if (!localAuthToken) {
+      navigate('/login');
+      return;
+    }
+
+    const checkUserStore = async () => {
+      setCheckingStore(true);
+      try {
+        const storesResp = await axios.get('/api/stores', {
+          headers: { Authorization: `Bearer ${localAuthToken}` }
+        });
+        const stores = Array.isArray(storesResp.data) ? storesResp.data : [];
+
+        const owned = stores.find((s) => {
+          if (!s) return false;
+          if (s.ownerId && localUserId && String(s.ownerId) === String(localUserId)) return true;
+          if (s.owner && s.owner.id && localUserId && String(s.owner.id) === String(localUserId)) return true;
+          if (s.ownerEmail && localStorage.getItem('userEmail') && s.ownerEmail === localStorage.getItem('userEmail')) return true;
+          if (s.email && localStorage.getItem('userEmail') && s.email === localStorage.getItem('userEmail')) return true;
+          return false;
+        });
+
+        if (owned) {
+          navigate(`/loja/${owned.id}`, { replace: true });
+        }
+      } catch (err) {
+        console.warn('Erro ao buscar loja do usuário:', err);
+      } finally {
+        setCheckingStore(false);
+      }
+    };
+
+    checkUserStore();
+  }, [id, localAuthToken, localUserId, navigate]);
+
+  if (!id) return (
+    <div className="store-page">
+      <Header />
+      <main className="store-container">
+        {checkingStore ? (
+          <p>Verificando sua loja...</p>
+        ) : (
+          <section className="store-create-section">
+            <div className="store-page-hero">
+              <h1>Comece a vender no MercadoShop</h1>
+              <p>Cadastre sua loja e gerencie seus produtos em uma única página.</p>
+            </div>
+            <div className="product-form-box">
+              <h3>Cadastre sua loja</h3>
+              <form onSubmit={handleStoreCreateSubmit}>
+                <label>
+                  Nome da loja*
+                  <input
+                    name="name"
+                    value={storeForm.name}
+                    onChange={handleStoreFormChange}
+                    placeholder="Digite o nome da loja"
+                    required
+                  />
+                </label>
+                <label>
+                  Descrição*
+                  <textarea
+                    name="description"
+                    value={storeForm.description}
+                    onChange={handleStoreFormChange}
+                    placeholder="Descreva sua loja"
+                    rows="4"
+                    required
+                  />
+                </label>
+                <label>
+                  Email da loja*
+                  <input
+                    type="email"
+                    name="email"
+                    value={storeForm.email}
+                    onChange={handleStoreFormChange}
+                    placeholder="Digite o email da loja"
+                    required
+                  />
+                </label>
+                <label>
+                  Telefone
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={storeForm.phone}
+                    onChange={handleStoreFormChange}
+                    placeholder="(xx) xxxxx-xxxx"
+                  />
+                </label>
+                <label>
+                  Documento*
+                  <input
+                    type="text"
+                    name="document"
+                    value={storeForm.document}
+                    onChange={handleStoreFormChange}
+                    placeholder="Digite o CNPJ ou CPF"
+                    required
+                  />
+                </label>
+                <label>
+                  Tipo de documento*
+                  <select
+                    name="documentType"
+                    value={storeForm.documentType}
+                    onChange={handleStoreFormChange}
+                    required
+                  >
+                    <option value="CNPJ">CNPJ</option>
+                    <option value="CPF">CPF</option>
+                  </select>
+                </label>
+                {createStoreError && <p className="form-error">{createStoreError}</p>}
+                {createStoreSuccess && <p className="form-success">{createStoreSuccess}</p>}
+                <div className="form-actions">
+                  <button type="submit" className="btn-primary">
+                    Cadastrar loja
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => setStoreForm({ name: '', description: '', email: '', phone: '', document: '', documentType: 'CNPJ' })}
+                  >
+                    Limpar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
 
   if (loading) return (
     <div className="store-page"><Header /><main className="store-container"><p>Carregando loja...</p></main></div>

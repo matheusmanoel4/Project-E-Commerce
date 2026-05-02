@@ -5,10 +5,12 @@ import Home from './Components/Home/Home';
 import StorePage from './Components/Store/StorePage';
 import Categorias from './Components/Pages/Categorias';
 import PesquisaProdutos from './Components/Pages/PesquisaProdutos';
+import ProductDetail from './Components/Pages/ProductDetail';
 import Conta from './Components/Minha conta/Conta';
 import InformacoesPerfil from './Components/Conta/InformaçõesPerfil';
 import Seguranca from './Components/Conta/Seguranca';
 import Enderecos from './Components/Conta/Enderecos';
+import ShoppingCart from './Components/ShoppingCart/ShoppingCart';
 import { Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -22,6 +24,8 @@ function App() {
         <Route path="/categorias" element={<Categorias />} />
         <Route path="/loja" element={<StorePage />} />
         <Route path="/loja/:id" element={<StorePage />} />
+        <Route path="/produto/:id" element={<ProductDetail />} />
+        <Route path="/carrinho" element={<ShoppingCart />} />
         <Route path="/conta" element={<Conta />} />
         <Route path="/conta/informacoes" element={<InformacoesPerfil />} />
         <Route path="/conta/seguranca" element={<Seguranca />} />

@@ -1,0 +1,252 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import Header from '../Shared/Header';
+import { FiShoppingCart, FiArrowLeft, FiMinus, FiPlus, FiHeart, FiShare2 } from 'react-icons/fi';
+import { addToCart } from '../../utils/cartUtils';
+import './ProductDetail.css';
+
+const ProductDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [addedToCart, setAddedToCart] = useState(false);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+
+  const brlFormatter = useMemo(() => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), []);
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+        const resp = await axios.get(`/api/products/${id}`);
+        setProduct(resp.data);
+        setError('');
+
+        // Carregar produtos relacionados
+        try {
+          const allProducts = await axios.get('/api/products');
+          const related = Array.isArray(allProducts.data) 
+            ? allProducts.data.filter(p => p.id !== id).slice(0, 4)
+            : [];
+          setRelatedProducts(related);
+        } catch (e) {
+          console.warn('Erro ao carregar produtos relacionados:', e);
+        }
+      } catch (err) {
+        console.error('Erro ao carregar produto:', err);
+        setError('Produto não encontrado');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  const handleAddToCart = () => {
+    if (product) {
+      addToCart({
+        id: product.id,
+        name: product.name,
+        price: Number(product.price) || 0,
+        description: product.description || '',
+        image: product.photo_url ? `/api${product.photo_url}` : null,
+        quantity: quantity
+      });
+
+      setAddedToCart(true);
+      setTimeout(() => setAddedToCart(false), 2000);
+
+      // Disparar evento para atualizar CartIcon
+      window.dispatchEvent(new Event('cartUpdated'));
+    }
+  };
+
+  const handleBuyNow = () => {
+    handleAddToCart();
+    setTimeout(() => navigate('/carrinho'), 500);
+  };
+
+  if (loading) {
+    return (
+      <div className="product-detail-container">
+        <Header />
+        <div className="loading">Carregando produto...</div>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="product-detail-container">
+        <Header />
+        <div className="error-section">
+          <h2>⚠️ {error || 'Produto não encontrado'}</h2>
+          <button className="btn-back" onClick={() => navigate('/home')}>
+            <FiArrowLeft /> Voltar para Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="product-detail-container">
+      <Header />
+
+      {/* Breadcrumb */}
+      <div className="breadcrumb">
+        <button onClick={() => navigate('/home')}>Home</button>
+        <span>/</span>
+        <span>{product.name}</span>
+      </div>
+
+      {/* Conteúdo Principal */}
+      <div className="product-detail-content">
+        {/* Coluna Esquerda - Imagem */}
+        <div className="product-image-section">
+          {product.photo_url ? (
+            <img 
+              src={`/api${product.photo_url}`} 
+              alt={product.name} 
+              className="product-main-image"
+            />
+          ) : (
+            <div className="product-main-image placeholder">
+              <FiShoppingCart size={80} />
+            </div>
+          )}
+          <div className="product-actions-top">
+            <button className="btn-heart" title="Adicionar aos favoritos">
+              <FiHeart size={20} />
+            </button>
+            <button className="btn-share" title="Compartilhar">
+              <FiShare2 size={20} />
+            </button>
+          </div>
+        </div>
+
+        {/* Coluna Direita - Informações */}
+        <div className="product-info-section">
+          <button className="btn-back-top" onClick={() => navigate('/home')}>
+            <FiArrowLeft /> Voltar
+          </button>
+
+          <h1 className="product-title">{product.name}</h1>
+
+          <div className="product-rating">
+            <span className="stars">★★★★★</span>
+            <span className="reviews-count">(45 avaliações)</span>
+          </div>
+
+          <div className="product-price-section">
+            <span className="product-price">
+              {brlFormatter.format(Number(product.price) || 0)}
+            </span>
+            <span className="product-discount">-15% OFF</span>
+          </div>
+
+          {product.description && (
+            <div className="product-description">
+              <h3>Descrição do Produto</h3>
+              <p>{product.description}</p>
+            </div>
+          )}
+
+          <div className="product-specs">
+            <h3>Especificações</h3>
+            <ul>
+              <li><strong>SKU:</strong> {product.id}</li>
+              <li><strong>Disponibilidade:</strong> <span className="in-stock">Em Estoque</span></li>
+              <li><strong>Garantia:</strong> 12 meses</li>
+              <li><strong>Frete:</strong> Grátis acima de R$ 100</li>
+            </ul>
+          </div>
+
+          {/* Seletor de Quantidade e Botões */}
+          <div className="product-purchase">
+            <div className="quantity-selector">
+              <label>Quantidade:</label>
+              <div className="quantity-controls">
+                <button 
+                  className="qty-btn"
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                >
+                  <FiMinus />
+                </button>
+                <input 
+                  type="number" 
+                  min="1" 
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="qty-input"
+                />
+                <button 
+                  className="qty-btn"
+                  onClick={() => setQuantity(quantity + 1)}
+                >
+                  <FiPlus />
+                </button>
+              </div>
+            </div>
+
+            <div className="purchase-buttons">
+              <button 
+                className={`btn-add-cart ${addedToCart ? 'success' : ''}`}
+                onClick={handleAddToCart}
+              >
+                <FiShoppingCart />
+                {addedToCart ? 'Adicionado ao Carrinho!' : 'Adicionar ao Carrinho'}
+              </button>
+              <button className="btn-buy-now" onClick={handleBuyNow}>
+                Comprar Agora
+              </button>
+            </div>
+          </div>
+
+          {/* Info de Segurança */}
+          <div className="security-info">
+            <p>✓ Compra Segura | ✓ Parcelamento até 12x | ✓ Devolução Grátis</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Produtos Relacionados */}
+      {relatedProducts.length > 0 && (
+        <section className="related-products">
+          <h2>Produtos Relacionados</h2>
+          <div className="related-grid">
+            {relatedProducts.map((relProduct) => (
+              <div 
+                key={relProduct.id} 
+                className="related-card"
+                onClick={() => navigate(`/produto/${relProduct.id}`)}
+              >
+                {relProduct.photo_url ? (
+                  <img 
+                    src={`/api${relProduct.photo_url}`} 
+                    alt={relProduct.name} 
+                  />
+                ) : (
+                  <div className="related-image placeholder">
+                    <FiShoppingCart />
+                  </div>
+                )}
+                <h4>{relProduct.name}</h4>
+                <p className="related-price">
+                  {brlFormatter.format(Number(relProduct.price) || 0)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
+
+export default ProductDetail;

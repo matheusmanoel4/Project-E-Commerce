@@ -1,9 +1,12 @@
 import "./Home.css";
 import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Header from "../Shared/Header";
+import BannerCarousel from "../BannerCarousel/BannerCarousel";
 
 const Home = () => {
+  const navigate = useNavigate();
   const [randomProducts, setRandomProducts] = useState([]);
 
   const brlFormatter = useMemo(() => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), []);
@@ -35,16 +38,7 @@ const Home = () => {
     <div className="home">
       <Header />
 
-      <section className="banner">
-        <div className="banner-content">
-          <h1>MEGA OFERTAS</h1>
-          <p>Até 70% OFF + Frete Grátis</p>
-          <div className="banner-buttons">
-            <button className="primary">ATÉ 70% OFF</button>
-            <button className="secondary">FRETE GRÁTIS</button>
-          </div>
-        </div>
-      </section>
+      <BannerCarousel />
 
       <section className="popular">
         <h2>Categorias populares</h2>
@@ -75,7 +69,12 @@ const Home = () => {
             </>
           ) : (
             randomProducts.map((product) => (
-              <div className="offer-card" key={product.id}>
+              <div 
+                className="offer-card" 
+                key={product.id}
+                onClick={() => navigate(`/produto/${product.id}`)}
+                style={{ cursor: 'pointer' }}
+              >
                 {product.photo_url ? (
                   <img src={`/api${product.photo_url}`} alt={product.name} className="offer-image" />
                 ) : (

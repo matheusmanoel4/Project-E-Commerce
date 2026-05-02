@@ -51,39 +51,8 @@
   color: #fff;
 }
 
-.banner {
-  background: linear-gradient(90deg, #1e3c72, #5780cc);
-  padding: 60px 40px;
-  text-align: center;
-}
-
-.banner h1 {
-  font-size: 48px;
-}
-
-.banner-buttons {
-  margin-top: 20px;
-}
-
-.banner-buttons button {
-  margin: 10px;
-  padding: 10px 20px;
-  border-radius: 5px;
-  border: none;
-  cursor: pointer;
-}
-
-.primary {
-  background: green;
-  color: white;
-}
-
-.secondary {
-  background: white;
-}
-
 .popular {
-  padding: 40px;
+  padding: 40px 40px;
 }
 
 .popular-grid {
@@ -227,6 +196,36 @@
 
 .doc-card code {
   white-space: pre-wrap;
+}
+
+@media (max-width: 768px) {
+  .popular {
+    padding: 30px 30px;
+  }
+
+  .offers {
+    padding: 30px 30px 20px;
+  }
+
+  .backend-docs {
+    padding: 30px;
+    margin: 0 30px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .popular {
+    padding: 20px 15px;
+  }
+
+  .offers {
+    padding: 20px 15px 15px;
+  }
+
+  .backend-docs {
+    padding: 20px;
+    margin: 0 15px 20px;
+  }
 }
 
 .footer {

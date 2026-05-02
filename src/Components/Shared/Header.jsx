@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import CartIcon from '../ShoppingCart/CartIcon';
 import './Header.css';
 
 const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
@@ -103,7 +104,7 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
             <span className="user-name-header">{userName || 'Usuário'}</span>
           </div>
           <button onClick={handleConta}>Minha Conta</button>
-          <button>Compras</button>
+          <CartIcon />
           <button>Favoritos</button>
           <button onClick={handleLogout}>Sair</button>
         </div>

@@ -3,24 +3,28 @@
  */
 
 export const addToCart = (product) => {
-  if (!product || !product.id) {
+  const productId = product?.id || product?._id;
+  if (!product || !productId) {
     console.error('Produto inválido');
     return false;
   }
 
   const cart = getCart();
-  const existingItem = cart.find(item => item.id === product.id);
+  const existingItem = cart.find(item => item.id === productId);
+  const quantity = Number(product.quantity) > 0 ? Number(product.quantity) : 1;
+  const price = Number(product.price) || 0;
+  const image = product.image || product.photo_url || null;
 
   if (existingItem) {
-    existingItem.quantity += product.quantity || 1;
+    existingItem.quantity += quantity;
   } else {
     cart.push({
-      id: product.id,
+      id: productId,
       name: product.name,
-      price: product.price,
+      price,
       description: product.description || '',
-      image: product.image || null,
-      quantity: product.quantity || 1
+      image,
+      quantity
     });
   }
 

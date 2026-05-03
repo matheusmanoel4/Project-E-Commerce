@@ -40,7 +40,6 @@ const BannerCarousel = () => {
     }
   ];
 
-  // Auto-play do carrossel
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);

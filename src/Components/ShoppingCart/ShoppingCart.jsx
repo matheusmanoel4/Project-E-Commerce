@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../Shared/Header';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingCart, FiArrowLeft } from 'react-icons/fi';
@@ -8,6 +8,7 @@ const ShoppingCart = () => {
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasLoadedCart = useRef(false);
 
   useEffect(() => {
     const savedCart = localStorage.getItem('shoppingCart');
@@ -23,6 +24,11 @@ const ShoppingCart = () => {
   }, []);
 
   useEffect(() => {
+    if (!hasLoadedCart.current) {
+      hasLoadedCart.current = true;
+      return;
+    }
+
     localStorage.setItem('shoppingCart', JSON.stringify(cartItems));
   }, [cartItems]);
 

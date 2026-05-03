@@ -1,25 +1,23 @@
 .cart-icon-button {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   padding: 5px 12px;
+  height: 26px;
   border: none;
   border-radius: 5px;
   background: #f3f4f6;
   color: #111827;
   cursor: pointer;
   font-size: 14px;
+  line-height: 1;
   transition: background 0.2s ease;
 }
 
 .cart-icon-button:hover {
   background: #e5e7eb;
-}
-
-.cart-icon {
-  font-size: 20px;
 }
 
 .cart-label {

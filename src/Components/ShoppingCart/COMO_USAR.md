@@ -3,7 +3,7 @@
 ## Como Usar
 
 ### 1. Acessar o Carrinho
-O botão "Compras" no header agora leva para a página do carrinho em `/carrinho`.
+O botão "Carrinho" no header agora leva para a página do carrinho em `/carrinho`.
 
 ### 2. Adicionar Produtos ao Carrinho
 

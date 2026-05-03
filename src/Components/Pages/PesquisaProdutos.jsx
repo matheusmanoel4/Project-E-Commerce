@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import Header from "../Shared/Header";
 import "./PesquisaProdutos.css";
@@ -12,6 +12,8 @@ const PesquisaProdutos = () => {
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [searchError, setSearchError] = useState("");
   const abortControllerRef = useRef(null);
+
+  const navigate = useNavigate();
 
   const brlFormatter = useMemo(
     () =>
@@ -126,7 +128,18 @@ const PesquisaProdutos = () => {
             {!loadingProducts && products.length > 0 && (
               <section className="produtos-grid">
                 {products.map((product) => (
-                  <article className="produto-card" key={product.id}>
+                  <article
+                    className="produto-card"
+                    key={product.id}
+                    onClick={() => navigate(`/produto/${product.id}`)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        navigate(`/produto/${product.id}`);
+                      }
+                    }}
+                  >
                     {product.photo_url ? (
                       <img
                         className="produto-imagem"

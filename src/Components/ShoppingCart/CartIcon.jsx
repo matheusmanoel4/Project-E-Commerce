@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiShoppingCart } from 'react-icons/fi';
 import './CartIcon.css';
 
 const CartIcon = () => {
@@ -35,8 +34,7 @@ const CartIcon = () => {
 
   return (
     <button className="cart-icon-button" onClick={() => navigate('/carrinho')} title="Ir para carrinho">
-      <FiShoppingCart className="cart-icon" />
-      <span className="cart-label">Suas Compras</span>
+      <span className="cart-label">Carrinho</span>
       {itemCount > 0 && (
         <span className="cart-badge">{itemCount > 99 ? '99+' : itemCount}</span>
       )}

@@ -13,6 +13,7 @@ const ProductDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [stock, setStock] = useState(null);
   const [addedToCart, setAddedToCart] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
 
@@ -24,6 +25,7 @@ const ProductDetail = () => {
         setLoading(true);
         const resp = await axios.get(`/api/products/${id}`);
         setProduct(resp.data);
+        setStock(resp.data.stock != null ? Number(resp.data.stock) : null);
         setError('');
 
         // Carregar produtos relacionados
@@ -48,22 +50,27 @@ const ProductDetail = () => {
   }, [id]);
 
   const handleAddToCart = () => {
-    if (product) {
-      addToCart({
-        id: product.id,
-        name: product.name,
-        price: Number(product.price) || 0,
-        description: product.description || '',
-        image: product.photo_url ? `/api${product.photo_url}` : null,
-        quantity: quantity
-      });
+    if (!product || stock === 0) return;
 
-      setAddedToCart(true);
-      setTimeout(() => setAddedToCart(false), 2000);
+    const added = addToCart({
+      id: product.id || product._id,
+      name: product.name,
+      price: Number(product.price) || 0,
+      description: product.description || '',
+      image: product.photo_url ? `/api${product.photo_url}` : null,
+      quantity: stock ? Math.min(quantity, stock) : quantity
+    });
 
-      // Disparar evento para atualizar CartIcon
-      window.dispatchEvent(new Event('cartUpdated'));
+    if (!added) {
+      console.error('Não foi possível adicionar o produto ao carrinho');
+      return;
     }
+
+    setAddedToCart(true);
+    setTimeout(() => setAddedToCart(false), 2000);
+
+    // Disparar evento para atualizar CartIcon
+    window.dispatchEvent(new Event('cartUpdated'));
   };
 
   const handleBuyNow = () => {
@@ -161,7 +168,12 @@ const ProductDetail = () => {
             <h3>Especificações</h3>
             <ul>
               <li><strong>SKU:</strong> {product.id}</li>
-              <li><strong>Disponibilidade:</strong> <span className="in-stock">Em Estoque</span></li>
+<li>
+            <strong>Disponibilidade:</strong>{' '}
+            <span className="in-stock">
+              {stock == null ? 'Em estoque' : stock > 0 ? `${stock} em estoque` : 'Sem estoque'}
+            </span>
+          </li>
               <li><strong>Garantia:</strong> 12 meses</li>
               <li><strong>Frete:</strong> Grátis acima de R$ 100</li>
             </ul>
@@ -175,19 +187,26 @@ const ProductDetail = () => {
                 <button 
                   className="qty-btn"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  disabled={quantity <= 1}
                 >
                   <FiMinus />
                 </button>
                 <input 
                   type="number" 
                   min="1" 
+                  max={stock || undefined}
                   value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                  disabled={stock === 0}
+                  onChange={(e) => {
+                    const value = Math.max(1, parseInt(e.target.value) || 1);
+                    setQuantity(stock ? Math.min(value, stock) : value);
+                  }}
                   className="qty-input"
                 />
                 <button 
                   className="qty-btn"
-                  onClick={() => setQuantity(quantity + 1)}
+                  onClick={() => setQuantity(stock ? Math.min(stock, quantity + 1) : quantity + 1)}
+                  disabled={stock !== null && quantity >= stock}
                 >
                   <FiPlus />
                 </button>
@@ -198,11 +217,12 @@ const ProductDetail = () => {
               <button 
                 className={`btn-add-cart ${addedToCart ? 'success' : ''}`}
                 onClick={handleAddToCart}
+                disabled={stock === 0}
               >
                 <FiShoppingCart />
                 {addedToCart ? 'Adicionado ao Carrinho!' : 'Adicionar ao Carrinho'}
               </button>
-              <button className="btn-buy-now" onClick={handleBuyNow}>
+              <button className="btn-buy-now" onClick={handleBuyNow} disabled={stock === 0}>
                 Comprar Agora
               </button>
             </div>

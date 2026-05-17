@@ -55,85 +55,34 @@ const Conta = () => {
   });
 
   useEffect(() => {
-    const current = localStorage.getItem('currentUser');
-    const email = localStorage.getItem('userEmail') || '';
-    const foto = email ? localStorage.getItem(`userProfilePhoto_${email}`) || '' : '';
-    const defaultNome = localStorage.getItem('userName') || email || 'Usuário';
+    const userId = localStorage.getItem('userId');
+    const authToken = localStorage.getItem('authToken');
 
-    const fallbackData = () => {
-      if (current) {
-        try {
-          const currentUser = JSON.parse(current);
-          setUserData({
-            nome: `${currentUser.name} ${currentUser.surname}`.trim(),
-            email: currentUser.email || email,
-            foto
-          });
-          return;
-        } catch {
-        }
-      }
-
-      setUserData({
-        nome: defaultNome,
-        email,
-        foto: email ? localStorage.getItem(`userProfilePhoto_${email}`) || '' : ''
-      });
-    };
-
-    if (!email) {
-      fallbackData();
+    if (!userId || !authToken) {
+      setUserData({ nome: 'Usuário', email: '', foto: '' });
       return;
     }
 
     const fetchUser = async () => {
-      const userId = localStorage.getItem('userId');
-      if (userId) {
-        try {
-          const response = await axios.get(`/api/users/${userId}`);
-          const user = response.data;
-          if (user && user.email) {
-            const nome = `${user.name || ''} ${user.last_name || user.surname || ''}`.trim();
-            const userFoto = user.email ? localStorage.getItem(`userProfilePhoto_${user.email}`) || '' : '';
-            setUserData({
-              nome: nome || defaultNome,
-              email: user.email,
-              foto: userFoto
-            });
-            localStorage.setItem('userName', nome || defaultNome);
-            localStorage.setItem('currentUser', JSON.stringify(user));
-            return;
-          }
-        } catch (error) {
-          console.warn('Não foi possível buscar usuário no backend por ID; tentando por email.', error);
-        }
-      }
-
-      // Fallback: buscar por email se não conseguiu por ID
       try {
-        const response = await axios.get('/api/users');
-        const users = response.data;
-        const user = users.find(u => u.email === email);
+        const response = await axios.get(`/api/users/${userId}`, {
+          headers: { Authorization: `Bearer ${authToken}` }
+        });
+        const user = response.data;
         if (user) {
           const nome = `${user.name || ''} ${user.last_name || user.surname || ''}`.trim();
-          const userFoto = user.email ? localStorage.getItem(`userProfilePhoto_${user.email}`) || '' : '';
           setUserData({
-            nome: nome || defaultNome,
-            email: user.email,
-            foto: userFoto
+            nome: nome || 'Usuário',
+            email: user.email || '',
+            foto: ''
           });
-          localStorage.setItem('userName', nome || defaultNome);
-          localStorage.setItem('currentUser', JSON.stringify(user));
-          if (user.id) {
-            localStorage.setItem('userId', user.id);
-          }
           return;
         }
       } catch (error) {
-        console.warn('Não foi possível buscar usuário no backend; usando localStorage.', error);
+        console.warn('Não foi possível buscar usuário no backend por ID.', error);
       }
 
-      fallbackData();
+      setUserData({ nome: 'Usuário', email: '', foto: '' });
     };
 
     fetchUser();

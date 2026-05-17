@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import CartIcon from '../ShoppingCart/CartIcon';
 import './Header.css';
@@ -13,16 +14,35 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
   const currentSearchValue = isSearchControlled ? searchValue : localSearchValue;
 
   useEffect(() => {
-    const email = localStorage.getItem('userEmail') || '';
-    const name = localStorage.getItem('userName') || '';
-    const photo = email ? localStorage.getItem(`userProfilePhoto_${email}`) || '' : '';
-    setUserProfilePhoto(photo);
-    setUserName(name);
+    const userId = localStorage.getItem('userId');
+    const authToken = localStorage.getItem('authToken');
+
+    if (!userId || !authToken) {
+      setUserProfilePhoto('');
+      setUserName('');
+      return;
+    }
+
+    const loadUser = async () => {
+      try {
+        const response = await axios.get(`/api/users/${userId}`, {
+          headers: { Authorization: `Bearer ${authToken}` }
+        });
+        const user = response.data || {};
+        const name = `${user.name || ''} ${user.last_name || user.surname || ''}`.trim();
+        setUserName(name);
+        setUserProfilePhoto('');
+      } catch {
+        setUserProfilePhoto('');
+        setUserName('');
+      }
+    };
+
+    loadUser();
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('userEmail');
+    localStorage.removeItem('authToken');
     localStorage.removeItem('userId');
     navigate('/login');
   };

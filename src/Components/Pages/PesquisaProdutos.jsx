@@ -7,6 +7,8 @@ import "./PesquisaProdutos.css";
 const PesquisaProdutos = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryFromUrl = searchParams.get("q") || "";
+  const categoryIdFromUrl = searchParams.get("category") || null;
+  const categoryNameFromUrl = searchParams.get("catName") || "";
   const [searchInput, setSearchInput] = useState(queryFromUrl);
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
@@ -29,9 +31,11 @@ const PesquisaProdutos = () => {
   }, [queryFromUrl]);
 
   useEffect(() => {
+    // If category param is present, search by categoryId; otherwise fallback to name search
+    const categoryId = categoryIdFromUrl ? Number(categoryIdFromUrl) : null;
     const normalizedQuery = queryFromUrl.trim();
 
-    if (!normalizedQuery) {
+    if (!categoryId && !normalizedQuery) {
       setProducts([]);
       setSearchError("");
       setLoadingProducts(false);
@@ -50,10 +54,12 @@ const PesquisaProdutos = () => {
       setSearchError("");
 
       try {
-        const response = await axios.get(
-          `/api/products/name/${encodeURIComponent(normalizedQuery)}`,
-          { signal: controller.signal }
-        );
+        let response;
+        if (categoryId) {
+          response = await axios.get(`/api/products?categoryId=${categoryId}`, { signal: controller.signal });
+        } else {
+          response = await axios.get(`/api/products/name/${encodeURIComponent(normalizedQuery)}`, { signal: controller.signal });
+        }
 
         setProducts(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
@@ -77,7 +83,7 @@ const PesquisaProdutos = () => {
     return () => {
       controller.abort();
     };
-  }, [queryFromUrl]);
+  }, [queryFromUrl, categoryIdFromUrl]);
 
   const handleSearchSubmit = (value) => {
     const normalizedSearch = (value || "").trim();
@@ -103,11 +109,13 @@ const PesquisaProdutos = () => {
       <main className="pesquisa-container">
         <section className="pesquisa-header">
           <h1>Resultados da pesquisa</h1>
-          {queryFromUrl.trim() ? (
-            <p>Exibindo produtos para "{queryFromUrl.trim()}".</p>
-          ) : (
-            <p>Digite um nome de produto para pesquisar.</p>
-          )}
+          {categoryIdFromUrl ? (
+              <p>Exibindo produtos para a categoria "{categoryNameFromUrl || categoryIdFromUrl}".</p>
+            ) : queryFromUrl.trim() ? (
+              <p>Exibindo produtos para "{queryFromUrl.trim()}".</p>
+            ) : (
+              <p>Digite um nome de produto para pesquisar.</p>
+            )}
         </section>
 
         <div className="pesquisa-layout">

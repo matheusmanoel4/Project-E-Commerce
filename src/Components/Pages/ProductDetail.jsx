@@ -16,6 +16,8 @@ const ProductDetail = () => {
   const [stock, setStock] = useState(null);
   const [addedToCart, setAddedToCart] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [productPhotos, setProductPhotos] = useState([]);
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
 
   const brlFormatter = useMemo(() => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), []);
 
@@ -27,6 +29,17 @@ const ProductDetail = () => {
         setProduct(resp.data);
         setStock(resp.data.stock != null ? Number(resp.data.stock) : null);
         setError('');
+
+        try {
+          const photosResp = await axios.get(`/api/products/${id}/photos`);
+          const photos = Array.isArray(photosResp.data) ? photosResp.data : [];
+          setProductPhotos(photos);
+          setSelectedPhotoIndex(0);
+        } catch (photoErr) {
+          console.warn('Erro ao carregar fotos do produto:', photoErr);
+          setProductPhotos([]);
+          setSelectedPhotoIndex(0);
+        }
 
         // Carregar produtos relacionados
         try {
@@ -52,12 +65,16 @@ const ProductDetail = () => {
   const handleAddToCart = () => {
     if (!product || stock === 0) return;
 
+    const selectedPhoto = productPhotos[selectedPhotoIndex];
+    const fallbackPhotoUrl = product.photo_url ? `/api${product.photo_url}` : null;
+    const imageUrl = selectedPhoto?.url ? `/api${selectedPhoto.url}` : fallbackPhotoUrl;
+
     const added = addToCart({
       id: product.id || product._id,
       name: product.name,
       price: Number(product.price) || 0,
       description: product.description || '',
-      image: product.photo_url ? `/api${product.photo_url}` : null,
+      image: imageUrl,
       quantity: stock ? Math.min(quantity, stock) : quantity
     });
 
@@ -68,9 +85,6 @@ const ProductDetail = () => {
 
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
-
-    // Disparar evento para atualizar CartIcon
-    window.dispatchEvent(new Event('cartUpdated'));
   };
 
   const handleBuyNow = () => {
@@ -116,10 +130,30 @@ const ProductDetail = () => {
       <div className="product-detail-content">
         {/* Coluna Esquerda - Imagem */}
         <div className="product-image-section">
-          {product.photo_url ? (
-            <img 
-              src={`/api${product.photo_url}`} 
-              alt={product.name} 
+          {productPhotos.length > 0 ? (
+            <>
+              <img
+                src={`/api${productPhotos[selectedPhotoIndex]?.url}`}
+                alt={product.name}
+                className="product-main-image"
+              />
+              <div className="product-thumbnails">
+                {productPhotos.map((photo, index) => (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    className={`thumbnail-button ${selectedPhotoIndex === index ? 'active' : ''}`}
+                    onClick={() => setSelectedPhotoIndex(index)}
+                  >
+                    <img src={`/api${photo.url}`} alt={`${product.name} ${index + 1}`} />
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : product.photo_url ? (
+            <img
+              src={`/api${product.photo_url}`}
+              alt={product.name}
               className="product-main-image"
             />
           ) : (
@@ -153,8 +187,7 @@ const ProductDetail = () => {
           <div className="product-price-section">
             <span className="product-price">
               {brlFormatter.format(Number(product.price) || 0)}
-            </span>
-            <span className="product-discount">-15% OFF</span>
+            </span> 
           </div>
 
           {product.description && (

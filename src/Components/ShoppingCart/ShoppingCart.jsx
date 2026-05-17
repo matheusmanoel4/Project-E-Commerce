@@ -1,36 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Header from '../Shared/Header';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingCart, FiArrowLeft } from 'react-icons/fi';
+import { clearCart as clearCartStore, getCart, saveCart, subscribeCart } from '../../utils/cartUtils';
 import './ShoppingCart.css';
 
 const ShoppingCart = () => {
   const navigate = useNavigate();
-  const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const hasLoadedCart = useRef(false);
+  const [cartItems, setCartItems] = useState(() => getCart());
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
 
   useEffect(() => {
-    const savedCart = localStorage.getItem('shoppingCart');
-    if (savedCart) {
-      try {
-        setCartItems(JSON.parse(savedCart));
-      } catch (e) {
-        console.error('Erro ao carregar carrinho:', e);
-        setCartItems([]);
-      }
-    }
-    setLoading(false);
+    return subscribeCart((items) => {
+      setCartItems(items);
+    });
   }, []);
-
-  useEffect(() => {
-    if (!hasLoadedCart.current) {
-      hasLoadedCart.current = true;
-      return;
-    }
-
-    localStorage.setItem('shoppingCart', JSON.stringify(cartItems));
-  }, [cartItems]);
 
   const brlFormatter = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -39,42 +24,73 @@ const ShoppingCart = () => {
 
   const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+  const updateCartItems = (updater) => {
+    const nextCart = updater(getCart());
+    saveCart(nextCart);
+  };
+
   const updateQuantity = (productId, newQuantity) => {
     if (newQuantity < 1) {
       removeItem(productId);
       return;
     }
-    setCartItems(cartItems.map(item =>
-      item.id === productId ? { ...item, quantity: newQuantity } : item
-    ));
+
+    updateCartItems((items) => items.map((item) => (
+      String(item.id) === String(productId)
+        ? { ...item, quantity: newQuantity }
+        : item
+    )));
   };
 
   const removeItem = (productId) => {
-    setCartItems(cartItems.filter(item => item.id !== productId));
+    updateCartItems((items) => items.filter((item) => String(item.id) !== String(productId)));
   };
 
   const clearCart = () => {
     if (window.confirm('Tem certeza que deseja limpar o carrinho?')) {
-      setCartItems([]);
+      clearCartStore();
     }
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (cartItems.length === 0) {
       alert('Seu carrinho está vazio!');
       return;
     }
-    alert('Funcionalidade de checkout em desenvolvimento!');
-  };
 
-  if (loading) {
-    return (
-      <div className="shopping-cart-container">
-        <Header />
-        <div className="loading">Carregando carrinho...</div>
-      </div>
-    );
-  }
+    const userId = localStorage.getItem('userId');
+    const authToken = localStorage.getItem('authToken');
+
+    if (!userId || !authToken) {
+      alert('Faça login novamente para finalizar a compra.');
+      return;
+    }
+
+    const payload = {
+      usuario_id: Number(userId),
+      itens: cartItems.map((item) => ({
+        produto_id: Number(item.id),
+        quantidade: Number(item.quantity)
+      }))
+    };
+
+    try {
+      setCheckoutLoading(true);
+      const response = await axios.post('/api/sales/checkout', payload, {
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+
+      clearCartStore();
+      const totalPago = response.data?.total ?? total;
+      alert(`Compra finalizada com sucesso. Total: ${brlFormatter.format(totalPago)}`);
+      navigate('/home');
+    } catch (error) {
+      console.error('Erro ao finalizar checkout:', error);
+      alert('Não foi possível finalizar a compra. Verifique o login, o estoque e tente novamente.');
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
 
   return (
     <div className="shopping-cart-container">
@@ -205,8 +221,9 @@ const ShoppingCart = () => {
                   <button
                     className="btn-checkout"
                     onClick={handleCheckout}
+                    disabled={checkoutLoading}
                   >
-                    Finalizar Compra
+                    {checkoutLoading ? 'Finalizando...' : 'Finalizar Compra'}
                   </button>
                   <button
                     className="btn-continue"

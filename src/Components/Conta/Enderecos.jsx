@@ -9,13 +9,6 @@ const Enderecos = () => {
     cep: ''
   });
 
-  useEffect(() => {
-    const endereco = localStorage.getItem('userAddress') || '';
-    const cep = localStorage.getItem('userCEP') || '';
-
-    setUserData({ endereco, cep });
-  }, []);
-
   const handleSave = async () => {
     const cepLimpo = userData.cep.replace(/\D/g, '');
     
@@ -39,9 +32,6 @@ const Enderecos = () => {
       
       const novosDados = { endereco, cep: cepLimpo };
       setUserData(novosDados);
-      
-      localStorage.setItem('userCEP', cepLimpo);
-      localStorage.setItem('userAddress', endereco);
       
       console.log('Endereço atualizado:', endereco);
     } catch (error) {

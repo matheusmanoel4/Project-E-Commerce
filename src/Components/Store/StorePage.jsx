@@ -30,16 +30,24 @@ const StorePage = () => {
     if (!localUserId) return false;
     if (store.ownerId && String(store.ownerId) === String(localUserId)) return true;
     if (store.owner && store.owner.id && String(store.owner.id) === String(localUserId)) return true;
-    if (store.email && localStorage.getItem('userEmail') && store.email === localStorage.getItem('userEmail')) return true;
     return false;
   }, [store, localUserId]);
 
   // estados do formulário de produto
   const [productForm, setProductForm] = useState({ name: '', description: '', price: '', category_id: '', stock: 0 });
-  const [productFile, setProductFile] = useState(null);
+  const [productFiles, setProductFiles] = useState([]);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [createSuccess, setCreateSuccess] = useState('');
+
+  // estados para edição de produto
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [productPhotos, setProductPhotos] = useState([]);
+  const [updatingProduct, setUpdatingProduct] = useState(false);
+  const [updateError, setUpdateError] = useState('');
+  const [updateSuccess, setUpdateSuccess] = useState('');
+  const [newPhotos, setNewPhotos] = useState([]);
 
   const fetchProductsForStore = async () => {
     try {
@@ -137,16 +145,18 @@ const StorePage = () => {
       const localUserIdStored = localStorage.getItem('userId');
       if (localUserIdStored) {
         try {
-          const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-          await axios.put(`/api/users/${localUserIdStored}`, {
-            name: currentUser.name,
-            last_name: currentUser.surname || currentUser.last_name,
-            email: currentUser.email,
-            password: currentUser.password,
-            role: 'seller'
-          }, {
-            headers: { Authorization: `Bearer ${localAuthToken}` }
-          });
+          const rolePayload = { role: 'seller' };
+          try {
+            await axios.patch(`/api/users/${localUserIdStored}`, rolePayload, {
+              headers: { Authorization: `Bearer ${localAuthToken}` }
+            });
+          } catch (patchErr) {
+            await axios.put(`/api/users/${localUserIdStored}`, {
+              role: 'seller'
+            }, {
+              headers: { Authorization: `Bearer ${localAuthToken}` }
+            });
+          }
         } catch (roleErr) {
           console.warn('Erro ao atualizar role para seller:', roleErr);
         }
@@ -237,8 +247,6 @@ const StorePage = () => {
           if (!s) return false;
           if (s.ownerId && localUserId && String(s.ownerId) === String(localUserId)) return true;
           if (s.owner && s.owner.id && localUserId && String(s.owner.id) === String(localUserId)) return true;
-          if (s.ownerEmail && localStorage.getItem('userEmail') && s.ownerEmail === localStorage.getItem('userEmail')) return true;
-          if (s.email && localStorage.getItem('userEmail') && s.email === localStorage.getItem('userEmail')) return true;
           return false;
         });
 
@@ -254,6 +262,28 @@ const StorePage = () => {
 
     checkUserStore();
   }, [id, localAuthToken, localUserId, navigate]);
+
+  // estado para carrossel de fotos nos cards
+  const [productPhotoIndex, setProductPhotoIndex] = useState({});
+  useEffect(() => {
+    if (!selectedProduct || !selectedProduct.id) {
+      setProductPhotos([]);
+      return;
+    }
+
+    const loadProductPhotos = async () => {
+      try {
+        const photosResp = await axios.get(`/api/products/${selectedProduct.id}/photos`);
+        const photos = Array.isArray(photosResp.data) ? photosResp.data : [];
+        setProductPhotos(photos);
+      } catch (err) {
+        console.warn('Erro ao carregar fotos do produto:', err);
+        setProductPhotos([]);
+      }
+    };
+
+    loadProductPhotos();
+  }, [selectedProduct]);
 
   if (!id) return (
     <div className="store-page">
@@ -424,6 +454,13 @@ const StorePage = () => {
                 >
                   Cadastrar Produto
                 </button>
+                {selectedProduct && activeTab === 'edit-product' && (
+                  <button
+                    className={`tab-button ${activeTab === 'edit-product' ? 'active' : ''}`}
+                  >
+                    Editar: {selectedProduct.name}
+                  </button>
+                )}
               </div>
             )}
 
@@ -444,19 +481,34 @@ const StorePage = () => {
 
                 <div className="products-grid">
                   {products.length === 0 && <p>Sem produtos cadastrados.</p>}
-                  {products.map((p) => (
-                    <article className="product-card" key={p.id}>
-                      {p.photo_url ? (
-                        <img className="product-image" src={`/api${p.photo_url}`} alt={p.name} />
-                      ) : (
-                        <div className="product-image placeholder" />
-                      )}
-                      <div className="product-body">
-                        <h4>{p.name}</h4>
-                        <p className="product-price">{brlFormatter.format(Number(p.price) || 0)}</p>
-                      </div>
-                    </article>
-                  ))}
+                  {products.map((p) => {
+                    const currentPhotoIndex = productPhotoIndex[p.id] || 0;
+                    return (
+                      <article 
+                        className="product-card" 
+                        key={p.id}
+                        onClick={() => {
+                          setSelectedProduct(p);
+                          setEditingProduct({ ...p });
+                          setActiveTab('edit-product');
+                        }}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {p.photo_url ? (
+                          <div className="product-image-container">
+                            <img className="product-image" src={`/api${p.photo_url}`} alt={p.name} />
+                            <div className="photo-counter">{currentPhotoIndex + 1}</div>
+                          </div>
+                        ) : (
+                          <div className="product-image placeholder" />
+                        )}
+                        <div className="product-body">
+                          <h4>{p.name}</h4>
+                          <p className="product-price">{brlFormatter.format(Number(p.price) || 0)}</p>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -509,21 +561,24 @@ const StorePage = () => {
                           return p.name === payload.name && samePrice && sameCat;
                         }) : null;
 
-                        if (found && productFile) {
-                          const fd = new FormData();
-                          fd.append('files', productFile);
+                        if (found && productFiles && productFiles.length > 0) {
                           try {
-                            await axios.post(`/api/products/${found.id}/photo`, fd, {
-                              headers: { Authorization: `Bearer ${localAuthToken}`, 'Content-Type': 'multipart/form-data' }
-                            });
+                            // Enviar cada foto individualmente para garantir que múltiplas fotos funcionem
+                            for (let i = 0; i < productFiles.length; i++) {
+                              const fd = new FormData();
+                              fd.append('files', productFiles[i]);
+                              await axios.post(`/api/products/${found.id}/photo`, fd, {
+                                headers: { Authorization: `Bearer ${localAuthToken}` }
+                              });
+                            }
                           } catch (imgErr) {
-                            console.warn('Erro ao enviar foto do produto:', imgErr);
+                            console.warn('Erro ao enviar fotos do produto:', imgErr);
                           }
                         }
 
                         setCreateSuccess('Produto criado com sucesso.');
                         setProductForm({ name: '', description: '', price: '', category_id: categories[0].id, stock: 0 });
-                        setProductFile(null);
+                        setProductFiles([]);
                         await fetchProductsForStore();
                         setActiveTab('products');
                       } catch (err) {
@@ -582,13 +637,20 @@ const StorePage = () => {
                     </div>
 
                     <div className="form-row">
-                      <label>Foto do produto:</label>
+                      <label>Fotos do produto:</label>
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(ev) => setProductFile(ev.target.files && ev.target.files[0])}
+                        multiple
+                        onChange={(ev) => setProductFiles(ev.target.files ? Array.from(ev.target.files) : [])}
                       />
-                      {productFile && <span>{productFile.name}</span>}
+                      {productFiles && productFiles.length > 0 && (
+                        <div className="selected-files">
+                          {productFiles.map((f, i) => (
+                            <span key={i} className="file-name">{f.name}</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {categories.length === 0 && (
@@ -606,8 +668,192 @@ const StorePage = () => {
                       <button type="submit" className="btn-primary" disabled={creating || categories.length === 0}>
                         {creating ? 'Criando...' : 'Criar produto'}
                       </button>
-                      <button type="button" className="btn-outline" onClick={() => { setProductForm({ name: '', description: '', price: '', category_id: categories[0]?.id || '', stock: 0 }); setProductFile(null); }}>
+                      <button type="button" className="btn-outline" onClick={() => { setProductForm({ name: '', description: '', price: '', category_id: categories[0]?.id || '', stock: 0 }); setProductFiles([]); }}>
                         Limpar
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Aba: Editar Produto */}
+            {activeTab === 'edit-product' && isOwner && editingProduct && (
+              <div className="tab-content">
+                <div className="product-form-box">
+                  <h3>Editar Produto: {selectedProduct?.name}</h3>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setUpdateError('');
+                      setUpdateSuccess('');
+
+                      if (!localAuthToken || !editingProduct.id) {
+                        setUpdateError('Erro ao atualizar produto.');
+                        return;
+                      }
+
+                      setUpdatingProduct(true);
+                      try {
+                        const payload = {
+                          name: editingProduct.name,
+                          description: editingProduct.description,
+                          price: Number(editingProduct.price),
+                          category_id: Number(editingProduct.category_id),
+                          stock: Number(editingProduct.stock || 0)
+                        };
+
+                        await axios.put(`/api/products/${editingProduct.id}`, payload, {
+                          headers: { Authorization: `Bearer ${localAuthToken}` }
+                        });
+
+                        // Se houver novas fotos, enviar
+                        if (newPhotos && newPhotos.length > 0) {
+                          try {
+                            // Enviar cada foto individualmente para garantir que múltiplas fotos funcionem
+                            for (let i = 0; i < newPhotos.length; i++) {
+                              const fd = new FormData();
+                              fd.append('files', newPhotos[i]);
+                              await axios.post(`/api/products/${editingProduct.id}/photo`, fd, {
+                                headers: { Authorization: `Bearer ${localAuthToken}` }
+                              });
+                            }
+                          } catch (imgErr) {
+                            console.warn('Erro ao enviar fotos:', imgErr);
+                          }
+                        }
+
+                        setUpdateSuccess('Produto atualizado com sucesso.');
+                        setNewPhotos([]);
+                        await fetchProductsForStore();
+                        setActiveTab('products');
+                        setSelectedProduct(null);
+                      } catch (err) {
+                        console.error('Erro ao atualizar produto:', err);
+                        setUpdateError('Não foi possível atualizar o produto.');
+                      } finally {
+                        setUpdatingProduct(false);
+                      }
+                    }}
+                  >
+                    {/* Seção de Fotos */}
+                    <div className="photos-section">
+                      <h4>Fotos do Produto</h4>
+                      <div className="current-photos">
+                        {productPhotos && productPhotos.length > 0 ? (
+                          productPhotos.map((photo, idx) => (
+                            <div className="photo-item" key={photo.id || idx}>
+                              <img src={`/api/products/${editingProduct.id}/photos/${photo.id}`} alt={`Foto ${idx + 1}`} />
+                              <span>Foto {idx + 1}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <p style={{ color: '#9ca3af', fontSize: '0.95rem' }}>Nenhuma foto adicionada ainda</p>
+                        )}
+                      </div>
+                      <div className="add-photos">
+                        <label>Adicionar mais fotos:</label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          onChange={(ev) => setNewPhotos(ev.target.files ? Array.from(ev.target.files) : [])}
+                        />
+                        {newPhotos && newPhotos.length > 0 && (
+                          <div className="selected-files">
+                            {newPhotos.map((f, i) => (
+                              <span key={i} className="file-name">{f.name}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Campos Editáveis */}
+                    <div className="form-row">
+                      <input
+                        placeholder="Nome do produto *"
+                        value={editingProduct.name || ''}
+                        onChange={(ev) => setEditingProduct((s) => ({ ...s, name: ev.target.value }))}
+                        required
+                      />
+                      <input
+                        placeholder="Preço *"
+                        type="number"
+                        step="0.01"
+                        value={editingProduct.price || ''}
+                        onChange={(ev) => setEditingProduct((s) => ({ ...s, price: ev.target.value }))}
+                        required
+                      />
+                    </div>
+
+                    <div className="form-row">
+                      <select
+                        value={editingProduct.category_id || ''}
+                        onChange={(ev) => setEditingProduct((s) => ({ ...s, category_id: ev.target.value }))}
+                        required
+                      >
+                        <option value="">Selecione uma categoria</option>
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.title}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        placeholder="Estoque"
+                        type="number"
+                        value={editingProduct.stock || ''}
+                        onChange={(ev) => setEditingProduct((s) => ({ ...s, stock: ev.target.value }))}
+                      />
+                    </div>
+
+                    <div className="form-row">
+                      <textarea
+                        placeholder="Descrição"
+                        value={editingProduct.description || ''}
+                        onChange={(ev) => setEditingProduct((s) => ({ ...s, description: ev.target.value }))}
+                        rows="4"
+                      />
+                    </div>
+
+                    {updateError && <p className="form-error">{updateError}</p>}
+                    {updateSuccess && <p className="form-success">{updateSuccess}</p>}
+
+                    <div className="form-actions">
+                      <button type="submit" className="btn-primary" disabled={updatingProduct}>
+                        {updatingProduct ? 'Atualizando...' : 'Salvar Alterações'}
+                      </button>
+                      <button 
+                        type="button" 
+                        className="btn-danger" 
+                        onClick={async () => {
+                          if (!window.confirm('Tem certeza que deseja deletar este produto?')) return;
+                          try {
+                            await axios.delete(`/api/products/${editingProduct.id}`, {
+                              headers: { Authorization: `Bearer ${localAuthToken}` }
+                            });
+                            setUpdateSuccess('Produto deletado com sucesso.');
+                            await fetchProductsForStore();
+                            setActiveTab('products');
+                            setSelectedProduct(null);
+                          } catch (err) {
+                            setUpdateError('Erro ao deletar produto.');
+                          }
+                        }}
+                      >
+                        Deletar Produto
+                      </button>
+                      <button 
+                        type="button" 
+                        className="btn-outline" 
+                        onClick={() => {
+                          setActiveTab('products');
+                          setSelectedProduct(null);
+                          setNewPhotos([]);
+                        }}
+                      >
+                        Cancelar
                       </button>
                     </div>
                   </form>

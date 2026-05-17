@@ -1,23 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import Header from '../Shared/Header';
 import './Categorias.css';
 
-const categories = [
-  { title: 'Eletrônicos', description: 'Celulares, notebooks, TVs e acessórios.' },
-  { title: 'Moda', description: 'Roupas, calçados e acessórios para toda a família.' },
-  { title: 'Casa e Jardim', description: 'Móveis, decoração e utensílios domésticos.' },
-  { title: 'Beleza', description: 'Cosméticos, cuidados pessoais e perfumes.' },
-  { title: 'Esportes', description: 'Equipamentos, roupas esportivas e suplementos.' },
-  { title: 'Supermercado', description: 'Alimentos, bebidas e itens de limpeza.' },
-  { title: 'Brinquedos', description: 'Jogos, brinquedos educativos e presentes.' },
-  { title: 'Ferramentas', description: 'Ferramentas elétricas e manuais para trabalho e reforma.' },
-  { title: 'Pets', description: 'Rações, brinquedos e acessórios para animais de estimação.' },
-  { title: 'Serviços', description: 'Instalação, manutenção e assistência técnica.' }
+const fallbackCategories = [
+  { id: 0, description: 'Eletrônicos' },
+  { id: 0, description: 'Moda' },
+  { id: 0, description: 'Casa e Jardim' }
 ];
 
 const Categorias = () => {
   const navigate = useNavigate();
+  const [categories, setCategories] = useState(fallbackCategories);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchCategories = async () => {
+      try {
+        const resp = await axios.get('/api/categories');
+        if (!cancelled && Array.isArray(resp.data)) {
+          setCategories(resp.data);
+        }
+      } catch (e) {
+        console.warn('Não foi possível carregar categorias da API, usando fallback.', e);
+      }
+    };
+
+    fetchCategories();
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleCategoryClick = (category) => {
+    // Navega para a página de pesquisa com a categoria selecionada
+    const id = category.id;
+    const name = category.description || category.title || '';
+    navigate(`/pesquisa?category=${id}&catName=${encodeURIComponent(name)}`);
+  };
 
   return (
     <div className="categorias-page">
@@ -36,12 +55,13 @@ const Categorias = () => {
         <section className="categorias-grid">
           {categories.map((category) => (
             <button
-              key={category.title}
+              key={category.id + '-' + (category.description || category.title)}
               type="button"
               className="categoria-card"
+              onClick={() => handleCategoryClick(category)}
             >
-              <h2>{category.title}</h2>
-              <p>{category.description}</p>
+              <h2>{category.description || category.title}</h2>
+              {category.active !== undefined && <p className="categoria-active">{category.active ? 'Ativa' : 'Inativa'}</p>}
             </button>
           ))}
         </section>

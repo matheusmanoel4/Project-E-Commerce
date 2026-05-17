@@ -11,7 +11,17 @@ import InformacoesPerfil from './Components/Conta/InformaçõesPerfil';
 import Seguranca from './Components/Conta/Seguranca';
 import Enderecos from './Components/Conta/Enderecos';
 import ShoppingCart from './Components/ShoppingCart/ShoppingCart';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
+
+const RequireAuth = ({ children }) => {
+  const authToken = localStorage.getItem('authToken');
+
+  if (!authToken) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+};
 
 function App() {
   return (
@@ -19,17 +29,17 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/cadastro" element={<Cadastro />} />
-        <Route path="/home" element={<Home />} />
+        <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
         <Route path="/pesquisa" element={<PesquisaProdutos />} />
         <Route path="/categorias" element={<Categorias />} />
-        <Route path="/loja" element={<StorePage />} />
-        <Route path="/loja/:id" element={<StorePage />} />
+        <Route path="/loja" element={<RequireAuth><StorePage /></RequireAuth>} />
+        <Route path="/loja/:id" element={<RequireAuth><StorePage /></RequireAuth>} />
         <Route path="/produto/:id" element={<ProductDetail />} />
-        <Route path="/carrinho" element={<ShoppingCart />} />
-        <Route path="/conta" element={<Conta />} />
-        <Route path="/conta/informacoes" element={<InformacoesPerfil />} />
-        <Route path="/conta/seguranca" element={<Seguranca />} />
-        <Route path="/conta/enderecos" element={<Enderecos />} />
+        <Route path="/carrinho" element={<RequireAuth><ShoppingCart /></RequireAuth>} />
+        <Route path="/conta" element={<RequireAuth><Conta /></RequireAuth>} />
+        <Route path="/conta/informacoes" element={<RequireAuth><InformacoesPerfil /></RequireAuth>} />
+        <Route path="/conta/seguranca" element={<RequireAuth><Seguranca /></RequireAuth>} />
+        <Route path="/conta/enderecos" element={<RequireAuth><Enderecos /></RequireAuth>} />
         <Route path="/" element={<Login />} />
       </Routes>
     </div>

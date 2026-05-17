@@ -29,8 +29,6 @@ const Cadastro = () => {
       "role": "user"
     };
 
-    const userName = `${name} ${surname}`.trim();
-
     const newUser = {
       name,
       surname,
@@ -41,27 +39,12 @@ const Cadastro = () => {
     try {
       const response = await axios.post('/api/users', payload);
       console.log('Usuário cadastrado com sucesso (API).');
-      if (response.data && response.data.id) {
-        localStorage.setItem('userId', response.data.id);
+      navigate('/login');
+      if (response.status === 201) {
       }
     } catch (error) {
       console.warn('Falha ao cadastrar no backend, usando apenas localStorage:', error);
-    } finally {
-      const usersRaw = localStorage.getItem('users');
-      const users = usersRaw ? JSON.parse(usersRaw) : [];
-      const exists = users.some(u => u.email === email);
-      if (!exists) {
-        users.push(newUser);
-        localStorage.setItem('users', JSON.stringify(users));
-      }
-
-      localStorage.setItem('userEmail', email);
-      localStorage.setItem('userName', userName || email);
-      localStorage.setItem('currentUser', JSON.stringify(newUser));
-      localStorage.setItem('userAddress', '');
-      localStorage.setItem('userCEP', '');
-      navigate('/login');
-    }
+    } 
   };
 
   return (

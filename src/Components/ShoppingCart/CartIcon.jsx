@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getCartItemCount, subscribeCart } from '../../utils/cartUtils';
 import './CartIcon.css';
 
 const CartIcon = () => {
@@ -7,29 +8,12 @@ const CartIcon = () => {
   const [itemCount, setItemCount] = useState(0);
 
   useEffect(() => {
-    const updateCount = () => {
-      const cart = localStorage.getItem('shoppingCart');
-      if (cart) {
-        try {
-          const items = JSON.parse(cart);
-          const count = items.reduce((sum, item) => sum + item.quantity, 0);
-          setItemCount(count);
-        } catch (e) {
-          setItemCount(0);
-        }
-      } else {
-        setItemCount(0);
-      }
-    };
+    setItemCount(getCartItemCount());
 
-    updateCount();
-    window.addEventListener('storage', updateCount);
-    window.addEventListener('cartUpdated', updateCount);
-
-    return () => {
-      window.removeEventListener('storage', updateCount);
-      window.removeEventListener('cartUpdated', updateCount);
-    };
+    return subscribeCart((items) => {
+      const count = items.reduce((sum, item) => sum + item.quantity, 0);
+      setItemCount(count);
+    });
   }, []);
 
   return (

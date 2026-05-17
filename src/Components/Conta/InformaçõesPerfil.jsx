@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import Header from '../Shared/Header';
 import './InformaçõesPerfil.css';
 
@@ -11,12 +12,29 @@ const InformacoesPerfil = () => {
   });
 
   useEffect(() => {
-    const nome = localStorage.getItem('userName') || 'Nome não definido';
-    const email = localStorage.getItem('userEmail') || 'E-mail não definido';
-    const endereco = localStorage.getItem('userAddress') || 'Endereço não cadastrado';
-    const foto = email !== 'E-mail não definido' ? localStorage.getItem(`userProfilePhoto_${email}`) || '' : '';
+    const userId = localStorage.getItem('userId');
+    const authToken = localStorage.getItem('authToken');
 
-    setUserData({ nome, email, endereco, foto });
+    if (!userId || !authToken) {
+      setUserData({ nome: 'Nome não definido', email: 'E-mail não definido', endereco: 'Endereço não cadastrado', foto: '' });
+      return;
+    }
+
+    const loadUser = async () => {
+      try {
+        const response = await axios.get(`/api/users/${userId}`, {
+          headers: { Authorization: `Bearer ${authToken}` }
+        });
+        const user = response.data || {};
+        const nome = `${user.name || ''} ${user.last_name || user.surname || ''}`.trim() || 'Nome não definido';
+        const email = user.email || 'E-mail não definido';
+        setUserData({ nome, email, endereco: 'Endereço não cadastrado', foto: '' });
+      } catch {
+        setUserData({ nome: 'Nome não definido', email: 'E-mail não definido', endereco: 'Endereço não cadastrado', foto: '' });
+      }
+    };
+
+    loadUser();
   }, []);
 
   const handlePhotoChange = (e) => {
@@ -26,10 +44,6 @@ const InformacoesPerfil = () => {
       reader.onloadend = () => {
         const base64Photo = reader.result;
         setUserData({ ...userData, foto: base64Photo });
-        const email = localStorage.getItem('userEmail');
-        if (email) {
-          localStorage.setItem(`userProfilePhoto_${email}`, base64Photo);
-        }
       };
       reader.readAsDataURL(file);
     }

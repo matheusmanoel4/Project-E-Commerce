@@ -33,19 +33,12 @@ const Login = () => {
           const currentUser = users.find((user) => user.email === username);
 
           if (currentUser) {
-            const fullName = `${currentUser.name || ''} ${currentUser.last_name || currentUser.surname || ''}`.trim();
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            localStorage.setItem('userEmail', currentUser.email || username);
-            localStorage.setItem('userName', fullName || currentUser.email || username);
             if (currentUser.id) {
               localStorage.setItem('userId', currentUser.id);
             }
-          } else {
-            localStorage.setItem('userEmail', username);
           }
         } catch (lookupError) {
           console.warn('Nao foi possivel carregar os dados do usuario logado:', lookupError);
-          localStorage.setItem('userEmail', username);
         }
 
         navigate('/home');

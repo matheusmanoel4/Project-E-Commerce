@@ -15,21 +15,14 @@ const Seguranca = () => {
   const navigate = useNavigate();
 
   const getLocalUserContext = () => {
-    const currentRaw = localStorage.getItem('currentUser');
-    if (currentRaw) {
-      try {
-        return JSON.parse(currentRaw);
-      } catch {
-        return null;
-      }
+    const userId = localStorage.getItem('userId');
+    const authToken = localStorage.getItem('authToken');
+
+    if (!userId || !authToken) {
+      return null;
     }
 
-    const email = localStorage.getItem('userEmail');
-    if (email) {
-      return { email };
-    }
-
-    return null;
+    return { id: userId, authToken };
   };
 
   const fetchBackendUser = async () => {
@@ -39,13 +32,13 @@ const Seguranca = () => {
     }
 
     if (localUser.id) {
-      const response = await axios.get(`${API_BASE_URL}/users/${localUser.id}`);
+      const response = await axios.get(`${API_BASE_URL}/users/${localUser.id}`, {
+        headers: { Authorization: `Bearer ${localUser.authToken}` }
+      });
       return response.data;
     }
 
-    const response = await axios.get(`${API_BASE_URL}/users`);
-    const users = response.data || [];
-    return users.find((user) => user.email === localUser.email) || null;
+    return null;
   };
 
   const handleSubmit = async (event) => {
@@ -84,22 +77,6 @@ const Seguranca = () => {
         { password: newPassword },
         { headers: { 'Content-Type': 'application/json' } }
       );
-
-      const updatedUser = { ...backendUser, password: newPassword };
-      localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-
-      const usersRaw = localStorage.getItem('users');
-      if (usersRaw) {
-        try {
-          const users = JSON.parse(usersRaw);
-          const updatedUsers = users.map((user) =>
-            user.id === backendUser.id ? { ...user, password: newPassword } : user
-          );
-          localStorage.setItem('users', JSON.stringify(updatedUsers));
-        } catch {
-          // ignore malformed local storage users
-        }
-      }
 
       setMessage('Senha alterada com sucesso.');
       setMessageType('success');

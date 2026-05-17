@@ -18,9 +18,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.ecommerce.ecommerce.domain.store.entity.StorePhoto;
+import com.ecommerce.ecommerce.domain.user.entity.UserRole;
 import com.ecommerce.ecommerce.repositories.StoreRepository;
 import com.ecommerce.ecommerce.repositories.StorePhotoRepository;
 import com.ecommerce.ecommerce.repositories.ProductRepository;
+import com.ecommerce.ecommerce.repositories.UserRepository;
 import com.ecommerce.ecommerce.domain.store.dto.RequestStore;
 import com.ecommerce.ecommerce.domain.store.dto.ResponseStore;
 import com.ecommerce.ecommerce.domain.store.entity.Store;
@@ -43,6 +45,9 @@ public class StoreController {
     
     @Autowired
     private ProductRepository productRepository;
+    
+    @Autowired
+    private UserRepository userRepository;
 
     @GetMapping
     public ResponseEntity getAllStores (){
@@ -91,6 +96,13 @@ public class StoreController {
         User owner = (User) auth.getPrincipal();
         var newStore = new Store(data, owner);
         storeRepository.save(newStore);
+        
+        // Automaticamente promove o usuário para SELLER quando cria uma loja
+        if (owner.getRole() != UserRole.admin) {
+            owner.setRole(UserRole.seller);
+            userRepository.save(owner);
+        }
+        
         return ResponseEntity.ok().build();
     }
 

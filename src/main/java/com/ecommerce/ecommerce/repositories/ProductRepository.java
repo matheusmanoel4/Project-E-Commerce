@@ -12,7 +12,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     List<Product> findByNameContainingIgnoreCase(String name);
     
     // Busca por categoria
-    //List<Product> findByCategory_id(Integer categoryId);
+    List<Product> findByCategoryId(Integer categoryId);
     
     // Busca produtos com estoque disponível
     List<Product> findByStockGreaterThan(int minStock);

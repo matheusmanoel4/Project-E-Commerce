@@ -16,7 +16,7 @@ public record ResponseProduct(
             product.getName(),
             product.getDescription(),
             product.getPrice(),
-            product.getCategory_id(),
+            product.getCategoryId(),
             product.getStock(),
             "/products/" + product.getId() + "/photo"
         );

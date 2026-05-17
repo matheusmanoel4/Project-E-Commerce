@@ -45,7 +45,8 @@ public class Product {
     @Column(name = "imagecontenttype")
     private String imageContentType;
     private Double price;
-    private int category_id;
+    @Column(name = "category_id")
+    private int categoryId;
     private int stock;
     @Column(name = "created_at", updatable = false)
     private LocalDateTime created_at;
@@ -58,7 +59,7 @@ public class Product {
         this.name = data.name();
         this.description = data.description();
         this.price = data.price();
-        this.category_id = data.category_id();
+        this.categoryId = data.category_id();
         this.stock = data.stock();
         this.created_at = LocalDateTime.now();
         this.image = null;
@@ -76,7 +77,7 @@ public class Product {
             this.price = requestProduct.price();
         }
         if (requestProduct.category_id() != 0) {
-            this.category_id = requestProduct.category_id();
+            this.categoryId = requestProduct.category_id();
         }
         if (requestProduct.stock() != 0) {
             this.stock = requestProduct.stock();

@@ -44,7 +44,26 @@ public class ProductController {
     private StoreRepository storeRepository;
 
     @GetMapping
-    public ResponseEntity getAllProducts (){
+    public ResponseEntity getAllProducts (
+        @RequestParam(value = "storeId", required = false) Integer storeId,
+        @RequestParam(value = "categoryId", required = false) Integer categoryId
+    ){
+        if (storeId != null) {
+            var products = productRepository.findByStore_Id(storeId)
+                .stream()
+                .map(ResponseProduct::new)
+                .toList();
+            return ResponseEntity.ok(products);
+        }
+
+        if (categoryId != null) {
+            var products = productRepository.findByCategoryId(categoryId)
+                .stream()
+                .map(ResponseProduct::new)
+                .toList();
+            return ResponseEntity.ok(products);
+        }
+
         var allProducts = productRepository.findAll().stream().map(ResponseProduct::new).toList();
         return ResponseEntity.ok(allProducts);
     }

@@ -1,10 +1,30 @@
 /**
  * Funções utilitárias para gerenciar o carrinho de compras.
- * O estado fica apenas em memória do frontend.
+ * O estado persiste no localStorage para continuidade entre páginas.
  */
 
+const CART_STORAGE_KEY = 'carrinho';
 let cartState = [];
 const cartListeners = new Set();
+
+const loadCart = () => {
+  try {
+    const stored = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch {
+    return [];
+  }
+};
+
+const saveCartStorage = (cart) => {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch {
+    console.warn('Não foi possível salvar o carrinho no localStorage');
+  }
+};
 
 const cloneItem = (item) => ({ ...item });
 
@@ -32,6 +52,8 @@ const emitCartChange = () => {
     listener(snapshot);
   });
 };
+
+cartState = loadCart();
 
 export const subscribeCart = (listener) => {
   if (typeof listener !== 'function') {
@@ -80,6 +102,7 @@ export const getCart = () => cartState.map(cloneItem);
 
 export const saveCart = (cart) => {
   cartState = normalizeCart(cart);
+  saveCartStorage(cartState);
   emitCartChange();
   return getCart();
 };

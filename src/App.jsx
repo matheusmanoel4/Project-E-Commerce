@@ -6,6 +6,7 @@ import StorePage from './Components/Store/StorePage';
 import Categorias from './Components/Pages/Categorias';
 import PesquisaProdutos from './Components/Pages/PesquisaProdutos';
 import ProductDetail from './Components/Pages/ProductDetail';
+import Favoritos from './Components/Pages/Favoritos';
 import Conta from './Components/Minha conta/Conta';
 import InformacoesPerfil from './Components/Conta/InformaçõesPerfil';
 import Seguranca from './Components/Conta/Seguranca';
@@ -23,24 +24,36 @@ const RequireAuth = ({ children }) => {
   return children;
 };
 
+const RedirectIfAuth = ({ children }) => {
+  const authToken = localStorage.getItem('authToken');
+
+  if (authToken) {
+    return <Navigate to="/home" replace />;
+  }
+
+  return children;
+};
+
 function App() {
   return (
     <div className="App">
       <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/login" element={<RedirectIfAuth><Login /></RedirectIfAuth>} />
+        <Route path="/cadastro" element={<RedirectIfAuth><Cadastro /></RedirectIfAuth>} />
         <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
-        <Route path="/pesquisa" element={<PesquisaProdutos />} />
-        <Route path="/categorias" element={<Categorias />} />
+        <Route path="/pesquisa" element={<RequireAuth><PesquisaProdutos /></RequireAuth>} />
+        <Route path="/categorias" element={<RequireAuth><Categorias /></RequireAuth>} />
         <Route path="/loja" element={<RequireAuth><StorePage /></RequireAuth>} />
         <Route path="/loja/:id" element={<RequireAuth><StorePage /></RequireAuth>} />
-        <Route path="/produto/:id" element={<ProductDetail />} />
+        <Route path="/produto/:id" element={<RequireAuth><ProductDetail /></RequireAuth>} />
         <Route path="/carrinho" element={<RequireAuth><ShoppingCart /></RequireAuth>} />
+        <Route path="/favoritos" element={<RequireAuth><Favoritos /></RequireAuth>} />
         <Route path="/conta" element={<RequireAuth><Conta /></RequireAuth>} />
         <Route path="/conta/informacoes" element={<RequireAuth><InformacoesPerfil /></RequireAuth>} />
         <Route path="/conta/seguranca" element={<RequireAuth><Seguranca /></RequireAuth>} />
         <Route path="/conta/enderecos" element={<RequireAuth><Enderecos /></RequireAuth>} />
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </div>
   );

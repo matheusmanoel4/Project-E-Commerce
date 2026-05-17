@@ -12,7 +12,8 @@ const BannerCarousel = () => {
       subtitle: "Até 70% OFF + Frete Grátis",
       primaryBtn: "ATÉ 70% OFF",
       secondaryBtn: "FRETE GRÁTIS",
-      bgColor: "#4a7ba7"
+      bgColor: "#4a7ba7",
+      image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=400&fit=crop"
     },
     {
       id: 2,
@@ -20,7 +21,8 @@ const BannerCarousel = () => {
       subtitle: "Novidades exclusivas chegaram",
       primaryBtn: "COMPRAR AGORA",
       secondaryBtn: "VER DETALHES",
-      bgColor: "#5d6e8f"
+      bgColor: "#5d6e8f",
+      image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&h=400&fit=crop"
     },
     {
       id: 3,
@@ -28,7 +30,8 @@ const BannerCarousel = () => {
       subtitle: "Descontos imperdíveis em tudo",
       primaryBtn: "APROVEITAR",
       secondaryBtn: "CONHECER",
-      bgColor: "#36526f"
+      bgColor: "#36526f",
+      image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=400&fit=crop"
     },
     {
       id: 4,
@@ -36,7 +39,8 @@ const BannerCarousel = () => {
       subtitle: "Compre 2 e ganhe desconto",
       primaryBtn: "COMPRE 2",
       secondaryBtn: "SAIBA MAIS",
-      bgColor: "#2d3e52"
+      bgColor: "#2d3e52",
+      image: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600&h=400&fit=crop"
     }
   ];
 
@@ -69,6 +73,7 @@ const BannerCarousel = () => {
             className={`carousel-slide ${index === currentSlide ? "active" : ""}`}
             style={{ backgroundColor: slide.bgColor }}
           >
+            <img src={slide.image} alt={slide.title} className="carousel-image" />
             <div className="carousel-content">
               <h1 className="carousel-title">{slide.title}</h1>
               <p className="carousel-subtitle">{slide.subtitle}</p>

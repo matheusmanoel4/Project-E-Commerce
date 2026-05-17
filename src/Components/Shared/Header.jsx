@@ -55,6 +55,10 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
     navigate('/loja');
   };
 
+  const handleFavoritos = () => {
+    navigate('/favoritos');
+  };
+
   const handleCategorias = () => {
     navigate('/categorias');
   };
@@ -115,18 +119,22 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
         </div>
 
         <div className="menu-right">
-          <div className="user-profile-menu">
-            {userProfilePhoto ? (
-              <img src={userProfilePhoto} alt="Avatar" className="header-avatar" />
-            ) : (
-              <div className="header-avatar-placeholder">{userName.charAt(0).toUpperCase()}</div>
-            )}
-            <span className="user-name-header">{userName || 'Usuário'}</span>
+          <div className="user-profile-menu-container">
+            <div className="user-profile-menu">
+              {userProfilePhoto ? (
+                <img src={userProfilePhoto} alt="Avatar" className="header-avatar" />
+              ) : (
+                <div className="header-avatar-placeholder">{userName.charAt(0).toUpperCase()}</div>
+              )}
+              <span className="user-name-header">{userName || 'Usuário'}</span>
+            </div>
+            <div className="user-menu-dropdown">
+              <button onClick={handleConta} className="dropdown-item">Minha Conta</button>
+              <button onClick={handleLogout} className="dropdown-item">Sair</button>
+            </div>
           </div>
-          <button onClick={handleConta}>Minha Conta</button>
           <CartIcon />
-          <button>Favoritos</button>
-          <button onClick={handleLogout}>Sair</button>
+          <button onClick={handleFavoritos}>Favoritos</button>
         </div>
       </div>
 

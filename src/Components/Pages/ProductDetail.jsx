@@ -4,6 +4,7 @@ import axios from 'axios';
 import Header from '../Shared/Header';
 import { FiShoppingCart, FiArrowLeft, FiMinus, FiPlus, FiHeart, FiShare2 } from 'react-icons/fi';
 import { addToCart } from '../../utils/cartUtils';
+import { addFavorite, removeFavorite, isFavorite } from '../../utils/favoritesUtils';
 import './ProductDetail.css';
 
 const ProductDetail = () => {
@@ -18,6 +19,7 @@ const ProductDetail = () => {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [productPhotos, setProductPhotos] = useState([]);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
+  const [isFavorited, setIsFavorited] = useState(false);
 
   const brlFormatter = useMemo(() => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), []);
 
@@ -61,6 +63,35 @@ const ProductDetail = () => {
 
     fetchProduct();
   }, [id]);
+
+  useEffect(() => {
+    const productId = product?.id || product?._id;
+    setIsFavorited(productId ? isFavorite(productId) : false);
+  }, [product]);
+
+  const handleToggleFavorite = () => {
+    if (!product) return;
+
+    const productId = product.id || product._id;
+    const selectedPhoto = productPhotos[selectedPhotoIndex];
+    const fallbackPhotoUrl = product.photo_url ? `/api${product.photo_url}` : null;
+    const imageUrl = selectedPhoto?.url ? `/api${selectedPhoto.url}` : fallbackPhotoUrl;
+
+    if (isFavorited) {
+      removeFavorite(productId);
+      setIsFavorited(false);
+      return;
+    }
+
+    addFavorite({
+      id: productId,
+      name: product.name,
+      price: Number(product.price) || 0,
+      description: product.description || '',
+      image: imageUrl,
+    });
+    setIsFavorited(true);
+  };
 
   const handleAddToCart = () => {
     if (!product || stock === 0) return;
@@ -162,10 +193,15 @@ const ProductDetail = () => {
             </div>
           )}
           <div className="product-actions-top">
-            <button className="btn-heart" title="Adicionar aos favoritos">
+            <button
+              className={`btn-heart ${isFavorited ? 'favorited' : ''}`}
+              title={isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              onClick={handleToggleFavorite}
+              type="button"
+            >
               <FiHeart size={20} />
             </button>
-            <button className="btn-share" title="Compartilhar">
+            <button className="btn-share" title="Compartilhar" type="button">
               <FiShare2 size={20} />
             </button>
           </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Header from '../Shared/Header';
+import CheckoutWarningModal from '../Shared/CheckoutWarningModal';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingCart, FiArrowLeft } from 'react-icons/fi';
 import { clearCart as clearCartStore, getCart, saveCart, subscribeCart } from '../../utils/cartUtils';
 import './ShoppingCart.css';
@@ -10,6 +11,8 @@ const ShoppingCart = () => {
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState(() => getCart());
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
+  const [checkoutTotal, setCheckoutTotal] = useState('');
 
   useEffect(() => {
     return subscribeCart((items) => {
@@ -82,19 +85,29 @@ const ShoppingCart = () => {
 
       clearCartStore();
       const totalPago = response.data?.total ?? total;
-      alert(`Compra finalizada com sucesso. Total: ${brlFormatter.format(totalPago)}`);
-      navigate('/home');
+      setCheckoutTotal(brlFormatter.format(totalPago));
+      setCheckoutModalOpen(true);
     } catch (error) {
       console.error('Erro ao finalizar checkout:', error);
-      alert('Não foi possível finalizar a compra. Verifique o login, o estoque e tente novamente.');
+      alert('Não foi possível finalizar a compra, verifique o estoque e tente novamente.');
     } finally {
       setCheckoutLoading(false);
     }
   };
 
+  const handleCheckoutModalConfirm = () => {
+    setCheckoutModalOpen(false);
+    navigate('/home');
+  };
+
   return (
     <div className="shopping-cart-container">
       <Header />
+      <CheckoutWarningModal
+        isOpen={checkoutModalOpen}
+        totalFormatted={checkoutTotal}
+        onConfirm={handleCheckoutModalConfirm}
+      />
       
       <div className="cart-wrapper">
         {/* Header do Carrinho */}

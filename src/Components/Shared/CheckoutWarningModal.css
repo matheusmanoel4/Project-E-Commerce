@@ -1,0 +1,54 @@
+.checkout-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.checkout-modal {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.checkout-modal h2 {
+  margin: 0 0 8px 0;
+  color: #2c3e50;
+  font-size: 22px;
+}
+
+.checkout-modal p {
+  margin: 0 0 12px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.checkout-modal-total {
+  color: #27ae60;
+  font-weight: 600;
+}
+
+.checkout-modal-btn {
+  margin-top: 8px;
+  background-color: #27ae60;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.checkout-modal-btn:hover {
+  background-color: #229954;
+}

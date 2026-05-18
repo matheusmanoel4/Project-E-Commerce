@@ -8,6 +8,7 @@ import BannerCarousel from "../BannerCarousel/BannerCarousel";
 const Home = () => {
   const navigate = useNavigate();
   const [randomProducts, setRandomProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
 
   const brlFormatter = useMemo(() => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), []);
 
@@ -34,6 +35,43 @@ const Home = () => {
     loadRandomProducts();
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadCategories = async () => {
+      try {
+        const resp = await axios.get('/api/categories');
+        if (!cancelled && Array.isArray(resp.data)) {
+          setCategories(resp.data);
+        }
+      } catch {
+        if (!cancelled) {
+          setCategories([]);
+        }
+      }
+    };
+
+    loadCategories();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleCategoryShortcut = (categoryName) => {
+    const normalizedName = categoryName.trim().toLowerCase();
+    const match = categories.find((category) => {
+      const description = String(category.description || category.title || category.name || '').trim().toLowerCase();
+      return description === normalizedName;
+    });
+
+    if (match && match.id !== undefined && match.id !== null) {
+      navigate(`/pesquisa?category=${match.id}&catName=${encodeURIComponent(categoryName)}`);
+      return;
+    }
+
+    navigate(`/pesquisa?q=${encodeURIComponent(categoryName)}`);
+  };
+
   return (
     <div className="home">
       <Header />
@@ -44,14 +82,14 @@ const Home = () => {
         <h2>Categorias populares</h2>
 
         <div className="popular-grid">
-          <button className="category-button">Eletrônicos</button>
-          <button className="category-button">Moda</button>
-          <button className="category-button">Casa e Jardim</button>
-          <button className="category-button">Esportes</button>
-          <button className="category-button">Veículos</button>
-          <button className="category-button">Brinquedos</button>
-          <button className="category-button">Beleza</button>
-          <button className="category-button">Ferramentas</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Eletrônicos')}>Eletrônicos</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Moda')}>Moda</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Casa e Jardim')}>Casa e Jardim</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Esportes')}>Esportes</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Veículos')}>Veículos</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Brinquedos')}>Brinquedos</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Beleza')}>Beleza</button>
+          <button className="category-button" onClick={() => handleCategoryShortcut('Ferramentas')}>Ferramentas</button>
         </div>
       </section>
 

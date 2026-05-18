@@ -55,7 +55,7 @@ const Enderecos = () => {
         <section className="box">
           <h2>Adicionar novo endereço</h2>
           <div className="campo">
-            <label className="label">CEP</label>
+            <label className="label"></label>
             <div className="cep-field-group">
               <button className="save-cep-button" onClick={handleSave}>
                 Buscar CEP

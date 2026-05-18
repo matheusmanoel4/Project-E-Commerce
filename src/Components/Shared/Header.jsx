@@ -9,6 +9,7 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
   const [userProfilePhoto, setUserProfilePhoto] = useState('');
   const [userName, setUserName] = useState('');
   const [localSearchValue, setLocalSearchValue] = useState('');
+  const [categories, setCategories] = useState([]);
 
   const isSearchControlled = typeof onSearchChange === 'function';
   const currentSearchValue = isSearchControlled ? searchValue : localSearchValue;
@@ -39,6 +40,28 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
     };
 
     loadUser();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadCategories = async () => {
+      try {
+        const resp = await axios.get('/api/categories');
+        if (!cancelled && Array.isArray(resp.data)) {
+          setCategories(resp.data);
+        }
+      } catch {
+        if (!cancelled) {
+          setCategories([]);
+        }
+      }
+    };
+
+    loadCategories();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleLogout = () => {
@@ -99,6 +122,21 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
     }
   };
 
+  const handleCategoryShortcut = (categoryName) => {
+    const normalizedName = categoryName.trim().toLowerCase();
+    const match = categories.find((category) => {
+      const description = String(category.description || category.title || category.name || '').trim().toLowerCase();
+      return description === normalizedName;
+    });
+
+    if (match && match.id !== undefined && match.id !== null) {
+      navigate(`/pesquisa?category=${match.id}&catName=${encodeURIComponent(categoryName)}`);
+      return;
+    }
+
+    navigate(`/pesquisa?q=${encodeURIComponent(categoryName)}`);
+  };
+
   return (
     <header className="header">
       <div className="top-bar">
@@ -142,8 +180,8 @@ const Header = ({ searchValue = '', onSearchChange, onSearchSubmit }) => {
         <button onClick={handleCategorias}>Categorias</button>
         <button>Ofertas</button>
         <button>Cupons</button>
-        <button>Supermercado</button>
-        <button>Moda</button>
+        <button onClick={() => handleCategoryShortcut('Supermercado')}>Supermercado</button>
+        <button onClick={() => handleCategoryShortcut('Moda')}>Moda</button>
         <button onClick={handleVender}>Vender</button>
         <button>Contato</button>
       </div>
